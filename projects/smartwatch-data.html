@@ -5,27 +5,223 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Making Sense of Smartwatch Data for Stress and Affect — Vaishnavi Yadav</title>
 <meta name="description" content="What can three days of Garmin data really tell us about how a person felt? I cleaned and analysed the export, validated my metrics against Garmin's own, and found the main gap: without self-reports, exertion and stress look the same.">
+<meta property="og:title" content="Making Sense of Smartwatch Data for Stress and Affect">
+<meta property="og:description" content="Without self-reports, exertion and stress look the same in smartwatch data.">
+<meta property="og:image" content="../media/hr-days.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Lato:ital,wght@0,400;0,700;0,900;1,400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="project.css">
+<link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;700&family=Noto+Sans:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    color: #4a4a4a;
+    background: #fff;
+    font: 17px/1.6 "Noto Sans", system-ui, sans-serif;
+  }
+  a { color: #3273dc; text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  a:focus-visible, summary:focus-visible { outline: 3px solid #3273dc; outline-offset: 2px; }
+  .skip { position: absolute; left: -9999px; }
+  .skip:focus { left: 12px; top: 12px; background: #fff; padding: 8px 12px; z-index: 1; }
+
+  .topbar { padding: 14px 20px; font-size: 15px; }
+  .container { max-width: 960px; margin: 0 auto; padding: 0 24px; }
+  .narrow { max-width: 800px; margin: 0 auto; }
+
+  /* Title block */
+  .hero { text-align: center; padding: 32px 0 8px; }
+  .hero h1 {
+    font-family: "Google Sans", "Noto Sans", sans-serif;
+    font-size: 2.6rem; line-height: 1.2; font-weight: 700;
+    color: #363636; margin: 0 auto 20px; max-width: 900px;
+  }
+  .authors { font-size: 1.25rem; margin: 0; }
+  .authors span { display: inline-block; margin: 0 10px; }
+  .affil { font-size: 1.1rem; margin: 6px 0 0; }
+  .venue { font-size: 1.1rem; margin: 10px 0 0; color: #363636; }
+  .links { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin: 22px 0 0; padding: 0; list-style: none; }
+  .btn {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: #363636; color: #fff; border-radius: 999px;
+    padding: 8px 20px; font-size: 1rem;
+  }
+  .btn:hover { background: #222; text-decoration: none; }
+  .btn svg { width: 16px; height: 16px; fill: currentColor; }
+  .paper-note { font-size: 0.95rem; color: #7a7a7a; margin: 14px auto 0; max-width: 620px; }
+
+  /* Teaser */
+  .teaser { padding: 28px 0 8px; text-align: center; }
+  .teaser img, .teaser video { width: 100%; height: auto; border-radius: 6px; }
+  .teaser .subtitle { font-size: 1.15rem; margin: 14px auto 0; max-width: 800px; color: #363636; }
+
+  /* Sections */
+  section { padding: 40px 0; }
+  section.light { background: #f5f5f5; }
+  h2 {
+    font-family: "Google Sans", "Noto Sans", sans-serif;
+    font-size: 2rem; font-weight: 500; color: #363636;
+    text-align: center; margin: 0 0 20px;
+  }
+  h3 { font-family: "Google Sans", "Noto Sans", sans-serif; font-size: 1.25rem; font-weight: 500; color: #363636; margin: 28px 0 8px; }
+  p { margin: 0 0 14px; }
+  ul, ol { padding-left: 24px; margin: 0 0 14px; }
+  li { margin: 5px 0; }
+  figure { margin: 20px 0; text-align: center; }
+  figure img { width: 100%; height: auto; border-radius: 6px; }
+  figcaption { font-size: 0.95rem; color: #7a7a7a; margin-top: 8px; }
+  .note { font-size: 0.95rem; color: #7a7a7a; }
+  .status { text-align: center; color: #7a7a7a; margin: -12px 0 20px; }
+
+  .chat { background: #f5f5f5; border-radius: 8px; padding: 14px 18px; margin: 14px 0; font-size: 0.95rem; }
+  .chat p { margin: 2px 0; }
+  .chat .gif { font-style: italic; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 0.95rem; margin: 14px 0 22px; }
+  caption { text-align: left; font-weight: 700; color: #363636; padding-bottom: 6px; }
+  th, td { text-align: left; padding: 8px 10px 8px 0; border-bottom: 1px solid #dbdbdb; vertical-align: top; }
+  thead th { color: #7a7a7a; font-weight: 700; }
+  tbody th { color: #363636; }
+  .num { text-align: right; padding-right: 0; padding-left: 10px; }
+
+  details { border-bottom: 1px solid #dbdbdb; padding: 10px 0; }
+  summary { cursor: pointer; font-weight: 700; color: #363636; }
+  details > div { padding-top: 6px; }
+
+  .box { background: #fff; border-left: 4px solid #3273dc; padding: 12px 18px; margin: 18px 0; border-radius: 0 6px 6px 0; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+  .box b { display: block; color: #363636; margin-bottom: 2px; }
+  kbd { font: 0.85rem ui-monospace, monospace; background: #f5f5f5; border: 1px solid #dbdbdb; border-radius: 4px; padding: 1px 6px; color: #363636; }
+
+  .tw { overflow-x: auto; }
+  .pill { display: inline-block; font-size: 0.8rem; padding: 1px 8px; border-radius: 999px; }
+  .pill.ok { background: #e6f4ea; color: #1e6b34; }
+  .pill.no { background: #f1f1f1; color: #5c5c5c; }
+  .stage { margin-top: 22px; }
+  .stage p.q { font-style: italic; margin: 0 0 6px; }
+  footer { padding: 36px 0 48px; font-size: 0.95rem; text-align: center; color: #7a7a7a; }
+  footer ul { list-style: none; padding: 0; margin: 10px 0 20px; }
+
+  @media (max-width: 640px) {
+    .hero h1 { font-size: 1.9rem; }
+    h2 { font-size: 1.6rem; }
+    .authors { font-size: 1.1rem; }
+  }
+</style>
 </head>
 <body>
-<div class="progress" aria-hidden="true"></div>
-<header class="phead">
-  <a class="back" href="../index.html#research">&#8592; Vaishnavi Yadav &middot; all research</a>
-  <div class="kicker">Wearable data &middot; Stress and affect &middot; Augmented Human Lab, NUS</div>
-  <h1>Making Sense of Smartwatch Data for Stress and Affect</h1>
-  <p class="lede">What can three days of Garmin data really tell us about how a person felt? I cleaned and analysed the export, validated my metrics against Garmin's own, and found the main gap: without self-reports, exertion and stress look the same.</p>
-  <span class="status">Data analysis &middot; 2026</span>
-  <dl class="glance"><div><dt>Data</dt><dd>Garmin export, one participant, 3 days</dd></div><div><dt>Signals</dt><dd>Heart rate, beat intervals, sleep, steps, stress score</dd></div><div><dt>Tools</dt><dd>Python, Pandas, Matplotlib</dd></div><div><dt>Context</dt><dd>Augmented Human Lab, NUS</dd></div></dl>
+<a class="skip" href="#main">Skip to content</a>
+<div class="topbar"><a href="../index.html#research">&larr; Vaishnavi Yadav &middot; all research</a></div>
+
+<header class="hero">
+  <div class="container">
+    <h1>Making Sense of Smartwatch Data for Stress and Affect</h1>
+    <p class="authors"><span><a href="../index.html">Vaishnavi Yadav</a></span></p>
+    <p class="affil">Augmented Human Lab, National University of Singapore</p>
+    <p class="venue">Data analysis &middot; 2026</p>
+  </div>
 </header>
-<div class="layout">
-  <nav class="toc" aria-label="On this page"><b>On this page</b><a href="#export">What was in the export</a><a href="#cleaning">Cleaning decisions</a><a href="#days">Busy day vs quiet day</a><a href="#finding">Main finding</a><a href="#limits">Limits</a></nav>
-  <article><section id="export"><h2>What was in the export</h2><div class="cards three"><div class="card"><b>Dense sensor streams</b><p>Heart rate and raw beat-to-beat intervals, thousands to hundreds of thousands of rows.</p></div><div class="card"><b>Derived summaries</b><p>Daily and hourly logs with Garmin's own HRV and stress values.</p></div><div class="card"><b>About 15 empty files</b><p>Mostly expected (on-demand ECG, devices not worn), but four mattered.</p></div></div><details><summary>The four empty files that shaped the analysis</summary><div><ul><li><b>Surveys</b> were empty: no self-reported mood or stress, so no ground truth for affect.</li><li><b>Enhanced beat intervals</b> were empty while the raw file had 721k rows, so the raw stream had to be cleaned by hand.</li><li>The <b>RMSSD</b> file was empty, yet RMSSD appeared inside the health logs, which is misleading naming.</li><li><b>Raw accelerometer, gyroscope and ECG</b> were empty, so there was no electrical gold standard to cross-check HRV.</li></ul></div></details></section><section id="cleaning"><h2>Cleaning decisions</h2><details open><summary>Two overlapping heart-rate streams</summary><div>Both covered the same three days and many minutes had two different values. I kept the logging stream: 12,147 rows with unique timestamps, finer timing and full coverage.</div></details><details><summary>Nested sleep sessions</summary><div>Each night had one long main session plus shorter nested ones. I kept the longest session per night. The longest night (about 8.6 h) had the lowest sleep score (56): quantity is not quality.</div></details><details><summary>Resting heart rate that resists glitches</summary><div>Instead of the single lowest reading, which may be a sensor artifact, I used the 5th percentile for resting and the 95th for active heart rate. Resting heart rate was about 53.7 bpm (SD 1.5) and agreed with Garmin's own resting value to within about 1 bpm every day.</div></details></section><section id="days"><h2>Busy day vs quiet day</h2><figure class="zoom"><img src="../media/hr-days.png" alt="Two heart-rate plots across a day: least active day, Nov 27, 16,218 steps, and most active day, Nov 28, 30,478 steps." loading="lazy"><figcaption>Heart rate across the least and most active days, with a smoothed trend line. <span style="float:right">Click to enlarge</span></figcaption></figure><div class="switch" data-switch><p class="hint">Compare the two days:</p><div class="seg" role="tablist"><button type="button" role="tab" data-k="quiet" aria-selected="true">Least active (Nov 27)</button><button type="button" role="tab" data-k="busy" aria-selected="false">Most active (Nov 28)</button></div><div class="panel" role="tabpanel" data-k="quiet"><div class="facts"><div><strong>16,218</strong><span>steps</span></div><div><strong>68.5 bpm</strong><span>mean heart rate (median 67)</span></div><div><strong>1.7%</strong><span>of readings above 100 bpm</span></div></div><p>Even the quiet day was well above 10,000 steps.</p></div><div class="panel" role="tabpanel" data-k="busy"><div class="facts"><div><strong>30,478</strong><span>steps</span></div><div><strong>72.7 bpm</strong><span>mean heart rate (median 70)</span></div><div><strong>4.4%</strong><span>of readings above 100 bpm</span></div></div><p>The busy day ran hotter and spent more than twice as much time above 100 bpm, but its overnight floor (about 50&ndash;60 bpm) was the same. Activity raised the daytime ceiling, not the resting baseline.</p></div></div></section><section id="finding"><h2>Main finding</h2><div class="callout"><b>Activation is not feeling</b>Days with more steps also had higher stress scores, most likely because exercise lowers HRV, which Garmin's stress algorithm reads as stress. Without self-reports, this data shows how activated a person was, not whether they felt stressed.</div><p>For affect inference, wearable signals need to be paired with in-the-moment self-reports, such as short experience-sampling prompts. That is also why diary methods matter in my <a href="scroll-timing.html">scrolling study</a>.</p></section><section id="limits"><h2>Limits</h2><p>Three days from one participant, with no ECG to cross-check HRV. These are observations, not general claims.</p></section></article>
+
+<main id="main">
+
+<div class="teaser">
+  <div class="container">
+    <img src="../media/hr-days.png" alt="Two heart-rate plots across a day: least active day, Nov 27, 16,218 steps, and most active day, Nov 28, 30,478 steps.">
+    <p class="subtitle">What can three days of Garmin data really tell us about how a person felt? Without self-reports, <b>exertion and stress look the same</b>.</p>
+  </div>
 </div>
-<div class="more"><h2>More research</h2><div class="mgrid"><a href="pip.html"><img src="../media/thumbs/pip.jpg" alt="" loading="lazy"><span>Pip: GIF explanations for screen-reader users</span></a><a href="adaptive-wearables-review.html"><img src="../media/thumbs/review.jpg" alt="" loading="lazy"><span>Review: user-aware adaptive wearables</span></a><a href="scroll-timing.html"><img src="../media/thumbs/scroll.svg" alt="" loading="lazy"><span>Breaking the scroll at the right moment</span></a><a href="conveval.html"><img src="../media/thumbs/conveval.jpg" alt="" loading="lazy"><span>ConvEval: evaluating advisory chatbots</span></a><a href="core-stack.html"><img src="../media/thumbs/core-stack.jpg" alt="" loading="lazy"><span>CoRE Stack: water-harvesting site suitability</span></a></div></div>
-<footer>&copy; 2026 Vaishnavi Yadav &middot; <a href="../index.html">Home</a> &middot; <a href="mailto:ivanhsiav18@gmail.com">ivanhsiav18@gmail.com</a></footer>
-<script src="project.js"></script>
+
+<section class="light" aria-labelledby="overview">
+  <div class="container narrow">
+    <h2 id="overview">Overview</h2>
+    <p>I cleaned and analysed a three-day Garmin export from one participant, validated my metrics against Garmin's own, and found the main gap: without self-reports, the data shows how activated a person was, not whether they felt stressed.</p>
+    <table>
+      <tbody>
+        <tr><th scope="row">Data</th><td>Garmin export, one participant, 3 days</td></tr>
+        <tr><th scope="row">Signals</th><td>Heart rate, beat intervals, sleep, steps, stress score</td></tr>
+        <tr><th scope="row">Tools</th><td>Python, Pandas, Matplotlib</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section id="export" aria-labelledby="export-h">
+  <div class="container narrow">
+    <h2 id="export-h">What Was in the Export</h2>
+    <ul>
+      <li><b>Dense sensor streams:</b> heart rate and raw beat-to-beat intervals, from thousands to hundreds of thousands of rows.</li>
+      <li><b>Derived summaries:</b> daily and hourly logs with Garmin's own HRV and stress values.</li>
+      <li><b>About 15 empty files:</b> mostly expected (on-demand ECG, devices not worn), but four mattered.</li>
+    </ul>
+    <h3>The four empty files that shaped the analysis</h3>
+    <ul>
+      <li><b>Surveys</b> were empty: no self-reported mood or stress, so no ground truth for affect.</li>
+      <li><b>Enhanced beat intervals</b> were empty while the raw file had 721k rows, so the raw stream had to be cleaned by hand.</li>
+      <li>The <b>RMSSD</b> file was empty, yet RMSSD appeared inside the health logs, which is misleading naming.</li>
+      <li><b>Raw accelerometer, gyroscope and ECG</b> were empty, so there was no electrical gold standard to cross-check HRV.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="light" id="cleaning" aria-labelledby="cleaning-h">
+  <div class="container narrow">
+    <h2 id="cleaning-h">Cleaning Decisions</h2>
+    <h3>Two overlapping heart-rate streams</h3>
+    <p>Both covered the same three days and many minutes had two different values. I kept the logging stream: 12,147 rows with unique timestamps, finer timing and full coverage.</p>
+    <h3>Nested sleep sessions</h3>
+    <p>Each night had one long main session plus shorter nested ones. I kept the longest session per night. The longest night (about 8.6 h) had the lowest sleep score (56): quantity is not quality.</p>
+    <h3>Resting heart rate that resists glitches</h3>
+    <p>Instead of the single lowest reading, which may be a sensor artifact, I used the 5th percentile for resting and the 95th for active heart rate. Resting heart rate was about 53.7 bpm (SD 1.5) and agreed with Garmin's own resting value to within about 1 bpm every day.</p>
+  </div>
+</section>
+
+<section id="days" aria-labelledby="days-h">
+  <div class="container narrow">
+    <h2 id="days-h">Busy Day vs Quiet Day</h2>
+    <table>
+      <caption>The least and most active days</caption>
+      <thead><tr><th scope="col"></th><th scope="col" class="num">Least active (Nov 27)</th><th scope="col" class="num">Most active (Nov 28)</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Steps</th><td class="num">16,218</td><td class="num">30,478</td></tr>
+        <tr><th scope="row">Mean heart rate</th><td class="num">68.5 bpm (median 67)</td><td class="num">72.7 bpm (median 70)</td></tr>
+        <tr><th scope="row">Readings above 100 bpm</th><td class="num">1.7%</td><td class="num">4.4%</td></tr>
+      </tbody>
+    </table>
+    <p>Even the quiet day was well above 10,000 steps. The busy day ran hotter and spent more than twice as much time above 100 bpm, but its overnight floor (about 50&ndash;60 bpm) was the same. Activity raised the daytime ceiling, not the resting baseline.</p>
+  </div>
+</section>
+
+<section class="light" id="finding" aria-labelledby="finding-h">
+  <div class="container narrow">
+    <h2 id="finding-h">Main Finding</h2>
+    <div class="box">
+      <b>Activation is not feeling</b>
+      Days with more steps also had higher stress scores, most likely because exercise lowers HRV, which Garmin's stress algorithm reads as stress. Without self-reports, this data shows how activated a person was, not whether they felt stressed.
+    </div>
+    <p>For affect inference, wearable signals need to be paired with in-the-moment self-reports, such as short experience-sampling prompts. That is also why in-the-moment questions matter in my <a href="scroll-timing.html">scrolling study</a>.</p>
+  </div>
+</section>
+
+<section id="limits" aria-labelledby="limits-h">
+  <div class="container narrow">
+    <h2 id="limits-h">Limits</h2>
+    <p>Three days from one participant, with no ECG to cross-check HRV. These are observations, not general claims.</p>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="container">
+    <b style="color:#363636">More research</b>
+    <ul>
+      <li><a href="pip.html">Pip: GIF explanations for screen-reader users</a></li>
+      <li><a href="adaptive-wearables-review.html">Review: user-aware adaptive wearables</a></li>
+      <li><a href="scroll-timing.html">Breaking the scroll at the right moment</a></li>
+      <li><a href="conveval.html">ConvEval: evaluating advisory chatbots</a></li>
+      <li><a href="core-stack.html">CoRE Stack: water-harvesting site suitability</a></li>
+    </ul>
+    <p>&copy; 2026 Vaishnavi Yadav &middot; <a href="../index.html">Home</a> &middot; <a href="mailto:ivanhsiav18@gmail.com">ivanhsiav18@gmail.com</a></p>
+  </div>
+</footer>
 </body>
 </html>
