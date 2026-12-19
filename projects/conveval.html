@@ -5,27 +5,206 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>ConvEval: Task-Aware Evaluation of Conversational Agricultural Advisory — Vaishnavi Yadav</title>
 <meta name="description" content="Farming chatbots are usually judged one answer at a time, but advice happens over a conversation. I critiqued an existing evaluation tool, built a test chatbot, and built a lighter evaluator that scores whole conversations.">
+<meta property="og:title" content="ConvEval: Task-Aware Evaluation of Conversational Agricultural Advisory">
+<meta property="og:description" content="An evaluator that scores whole farming-advice conversations, not single answers.">
+<meta property="og:image" content="../media/conveval-app.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Lato:ital,wght@0,400;0,700;0,900;1,400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="project.css">
+<link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;700&family=Noto+Sans:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    color: #4a4a4a;
+    background: #fff;
+    font: 17px/1.6 "Noto Sans", system-ui, sans-serif;
+  }
+  a { color: #3273dc; text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  a:focus-visible, summary:focus-visible { outline: 3px solid #3273dc; outline-offset: 2px; }
+  .skip { position: absolute; left: -9999px; }
+  .skip:focus { left: 12px; top: 12px; background: #fff; padding: 8px 12px; z-index: 1; }
+
+  .topbar { padding: 14px 20px; font-size: 15px; }
+  .container { max-width: 960px; margin: 0 auto; padding: 0 24px; }
+  .narrow { max-width: 800px; margin: 0 auto; }
+
+  /* Title block */
+  .hero { text-align: center; padding: 32px 0 8px; }
+  .hero h1 {
+    font-family: "Google Sans", "Noto Sans", sans-serif;
+    font-size: 2.6rem; line-height: 1.2; font-weight: 700;
+    color: #363636; margin: 0 auto 20px; max-width: 900px;
+  }
+  .authors { font-size: 1.25rem; margin: 0; }
+  .authors span { display: inline-block; margin: 0 10px; }
+  .affil { font-size: 1.1rem; margin: 6px 0 0; }
+  .venue { font-size: 1.1rem; margin: 10px 0 0; color: #363636; }
+  .links { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin: 22px 0 0; padding: 0; list-style: none; }
+  .btn {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: #363636; color: #fff; border-radius: 999px;
+    padding: 8px 20px; font-size: 1rem;
+  }
+  .btn:hover { background: #222; text-decoration: none; }
+  .btn svg { width: 16px; height: 16px; fill: currentColor; }
+  .paper-note { font-size: 0.95rem; color: #7a7a7a; margin: 14px auto 0; max-width: 620px; }
+
+  /* Teaser */
+  .teaser { padding: 28px 0 8px; text-align: center; }
+  .teaser img, .teaser video { width: 100%; height: auto; border-radius: 6px; }
+  .teaser .subtitle { font-size: 1.15rem; margin: 14px auto 0; max-width: 800px; color: #363636; }
+
+  /* Sections */
+  section { padding: 40px 0; }
+  section.light { background: #f5f5f5; }
+  h2 {
+    font-family: "Google Sans", "Noto Sans", sans-serif;
+    font-size: 2rem; font-weight: 500; color: #363636;
+    text-align: center; margin: 0 0 20px;
+  }
+  h3 { font-family: "Google Sans", "Noto Sans", sans-serif; font-size: 1.25rem; font-weight: 500; color: #363636; margin: 28px 0 8px; }
+  p { margin: 0 0 14px; }
+  ul, ol { padding-left: 24px; margin: 0 0 14px; }
+  li { margin: 5px 0; }
+  figure { margin: 20px 0; text-align: center; }
+  figure img { width: 100%; height: auto; border-radius: 6px; }
+  figcaption { font-size: 0.95rem; color: #7a7a7a; margin-top: 8px; }
+  .note { font-size: 0.95rem; color: #7a7a7a; }
+  .status { text-align: center; color: #7a7a7a; margin: -12px 0 20px; }
+
+  .chat { background: #f5f5f5; border-radius: 8px; padding: 14px 18px; margin: 14px 0; font-size: 0.95rem; }
+  .chat p { margin: 2px 0; }
+  .chat .gif { font-style: italic; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 0.95rem; margin: 14px 0 22px; }
+  caption { text-align: left; font-weight: 700; color: #363636; padding-bottom: 6px; }
+  th, td { text-align: left; padding: 8px 10px 8px 0; border-bottom: 1px solid #dbdbdb; vertical-align: top; }
+  thead th { color: #7a7a7a; font-weight: 700; }
+  tbody th { color: #363636; }
+  .num { text-align: right; padding-right: 0; padding-left: 10px; }
+
+  details { border-bottom: 1px solid #dbdbdb; padding: 10px 0; }
+  summary { cursor: pointer; font-weight: 700; color: #363636; }
+  details > div { padding-top: 6px; }
+
+  .box { background: #fff; border-left: 4px solid #3273dc; padding: 12px 18px; margin: 18px 0; border-radius: 0 6px 6px 0; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+  .box b { display: block; color: #363636; margin-bottom: 2px; }
+  kbd { font: 0.85rem ui-monospace, monospace; background: #f5f5f5; border: 1px solid #dbdbdb; border-radius: 4px; padding: 1px 6px; color: #363636; }
+
+  .tw { overflow-x: auto; }
+  .pill { display: inline-block; font-size: 0.8rem; padding: 1px 8px; border-radius: 999px; }
+  .pill.ok { background: #e6f4ea; color: #1e6b34; }
+  .pill.no { background: #f1f1f1; color: #5c5c5c; }
+  .stage { margin-top: 22px; }
+  .stage p.q { font-style: italic; margin: 0 0 6px; }
+  .paper-note { font-size: 0.95rem; color: #7a7a7a; margin: 14px auto 0; max-width: 620px; }
+  footer { padding: 36px 0 48px; font-size: 0.95rem; text-align: center; color: #7a7a7a; }
+  footer ul { list-style: none; padding: 0; margin: 10px 0 20px; }
+
+  @media (max-width: 640px) {
+    .hero h1 { font-size: 1.9rem; }
+    h2 { font-size: 1.6rem; }
+    .authors { font-size: 1.1rem; }
+  }
+</style>
 </head>
 <body>
-<div class="progress" aria-hidden="true"></div>
-<header class="phead">
-  <a class="back" href="../index.html#research">&#8592; Vaishnavi Yadav &middot; all research</a>
-  <div class="kicker">AI evaluation &middot; Agriculture &middot; Gates Foundation AI Fellowship India 2026</div>
-  <h1>ConvEval: Task-Aware Evaluation of Conversational Agricultural Advisory</h1>
-  <p class="lede">Farming chatbots are usually judged one answer at a time, but advice happens over a conversation. I critiqued an existing evaluation tool, built a test chatbot, and built a lighter evaluator that scores whole conversations.</p>
-  <span class="status">Finalist &middot; Agriculture track, selected through five competitive rounds</span>
-  <dl class="glance"><div><dt>My role</dt><dd>Built the critique, KisanBot and ConvEval</dd></div><div><dt>Programme</dt><dd>Gates Foundation ICO AI Fellows, India 2026</dd></div><div><dt>Parts</dt><dd>Critique, KisanBot, ConvEval</dd></div><div><dt>Built with</dt><dd>Python, Streamlit, Gemini Flash</dd></div></dl>
+<a class="skip" href="#main">Skip to content</a>
+<div class="topbar"><a href="../index.html#research">&larr; Vaishnavi Yadav &middot; all research</a></div>
+
+<header class="hero">
+  <div class="container">
+    <h1>ConvEval: Task-Aware Evaluation of Conversational Agricultural Advisory</h1>
+    <p class="authors"><span><a href="../index.html">Vaishnavi Yadav</a></span></p>
+    <p class="affil">Gates Foundation ICO AI Fellows, India 2026</p>
+    <p class="venue">Finalist &middot; Agriculture track, selected through five competitive rounds</p>
+    <ul class="links">
+      <li><a class="btn" href="https://kissanbot-4sx33czhcknbhc7w9zzixc.streamlit.app/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3h7v7h-2V6.4l-8.3 8.3-1.4-1.4L17.6 5H14zM5 5h6v2H7v10h10v-4h2v6H5z"/></svg>Open the ConvEval app</a></li>
+    </ul>
+    <p class="paper-note">The app asks for a free Gemini API key from aistudio.google.com, and may take a moment to wake.</p>
+  </div>
 </header>
-<div class="layout">
-  <nav class="toc" aria-label="On this page"><b>On this page</b><a href="#app">The app</a><a href="#problem">The problem</a><a href="#parts">Three parts</a><a href="#decisions">Design decisions</a><a href="#why">Why it matters for HCI</a><a href="#links">Links</a></nav>
-  <article><section id="app"><h2>The app</h2><figure class="zoom"><img src="../media/conveval-app.png" alt="ConvEval app home: KisanBot, Evaluate, Results and Critique sections, with key design decisions." loading="lazy"><figcaption>The ConvEval app: chat with KisanBot, run an evaluation, inspect results, read the critique. <span style="float:right">Click to enlarge</span></figcaption></figure></section><section id="problem"><h2>The problem</h2><p>Real advice happens over a conversation. The farmer adds details, the assistant should ask for what is missing, and the advice is only useful if the whole exchange gets the task done. The fellowship asked us to examine IIT Madras's CeRAI AI Evaluation Tool and propose something better.</p></section><section id="parts"><h2>Three parts</h2><div class="cards three"><div class="card"><span class="tag">1</span><b>Critique of CeRAI</b><p>GitHub issues on the CeRAI tool, each grounded in its source code (data points, importer, strategy map).</p></div><div class="card"><span class="tag">2</span><b>KisanBot</b><p>A farming assistant for rural India covering agriculture, health and education questions: the system under test.</p></div><div class="card"><span class="tag">3</span><b>ConvEval</b><p>A minimal evaluator with task-aware metrics, debiased judging and no special hardware.</p></div></div></section><section id="decisions"><h2>Design decisions</h2><details open><summary>Metrics follow the task</summary><div>Each conversation's task type decides which metrics apply, so a diagnosis conversation is not judged like a weather question.</div></details><details><summary>Semantic judging, not BLEU/ROUGE</summary><div>Word-overlap scores miss whether advice is right for the farmer, so an LLM judge scores meaning.</div></details><details><summary>Swap-order debiasing</summary><div>LLM judges favour whichever answer they see first. The judge sees answers in both orders, and each score comes with a confidence interval.</div></details><details><summary>Runs anywhere, reproducibly</summary><div>An API judge (Gemini Flash) needs no GPU, and evaluating a live REST endpoint keeps runs reproducible.</div></details></section><section id="why"><h2>Why it matters for HCI</h2><div class="callout"><b>Judge the interaction, not the output</b>An AI system should be judged on whether it helps a person in their actual situation, over the whole interaction. The same idea shaped how I evaluated <a href="pip.html">Pip</a>.</div></section><section id="links"><h2>Links</h2><div class="plinks"><a class="main" href="https://kissanbot-4sx33czhcknbhc7w9zzixc.streamlit.app/" target="_blank" rel="noopener">Open the ConvEval app</a></div><p class="small" style="margin-top:6px">It asks for a free Gemini API key from aistudio.google.com; the app may take a moment to wake.</p></section></article>
+
+<main id="main">
+
+<div class="teaser">
+  <div class="container">
+    <img src="../media/conveval-app.png" alt="ConvEval app home: KisanBot, Evaluate, Results and Critique sections, with key design decisions.">
+    <p class="subtitle">Farming chatbots are usually judged one answer at a time, but advice happens over a conversation. <b>ConvEval scores whole conversations.</b></p>
+  </div>
 </div>
-<div class="more"><h2>More research</h2><div class="mgrid"><a href="pip.html"><img src="../media/thumbs/pip.jpg" alt="" loading="lazy"><span>Pip: GIF explanations for screen-reader users</span></a><a href="adaptive-wearables-review.html"><img src="../media/thumbs/review.jpg" alt="" loading="lazy"><span>Review: user-aware adaptive wearables</span></a><a href="scroll-timing.html"><img src="../media/thumbs/scroll.svg" alt="" loading="lazy"><span>Breaking the scroll at the right moment</span></a><a href="smartwatch-data.html"><img src="../media/thumbs/smartwatch.jpg" alt="" loading="lazy"><span>Making sense of smartwatch data</span></a><a href="core-stack.html"><img src="../media/thumbs/core-stack.jpg" alt="" loading="lazy"><span>CoRE Stack: water-harvesting site suitability</span></a></div></div>
-<footer>&copy; 2026 Vaishnavi Yadav &middot; <a href="../index.html">Home</a> &middot; <a href="mailto:ivanhsiav18@gmail.com">ivanhsiav18@gmail.com</a></footer>
-<script src="project.js"></script>
+
+<section class="light" aria-labelledby="overview">
+  <div class="container narrow">
+    <h2 id="overview">Overview</h2>
+    <p>I critiqued an existing evaluation tool, built a test chatbot, and built a lighter evaluator that scores whole conversations. The app lets you chat with KisanBot, run an evaluation, inspect the results and read the critique.</p>
+    <table>
+      <tbody>
+        <tr><th scope="row">My role</th><td>Built the critique, KisanBot and ConvEval</td></tr>
+        <tr><th scope="row">Programme</th><td>Gates Foundation ICO AI Fellows, India 2026</td></tr>
+        <tr><th scope="row">Built with</th><td>Python, Streamlit, Gemini Flash</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section id="problem" aria-labelledby="problem-h">
+  <div class="container narrow">
+    <h2 id="problem-h">The Problem</h2>
+    <p>Real advice happens over a conversation. The farmer adds details, the assistant should ask for what is missing, and the advice is only useful if the whole exchange gets the task done. The fellowship asked us to examine IIT Madras's CeRAI AI Evaluation Tool and propose something better.</p>
+  </div>
+</section>
+
+<section class="light" id="parts" aria-labelledby="parts-h">
+  <div class="container narrow">
+    <h2 id="parts-h">Three Parts</h2>
+    <ol>
+      <li><b>Critique of CeRAI:</b> GitHub issues on the CeRAI tool, each grounded in its source code (data points, importer, strategy map).</li>
+      <li><b>KisanBot:</b> a farming assistant for rural India covering agriculture, health and education questions. It is the system under test.</li>
+      <li><b>ConvEval:</b> a minimal evaluator with task-aware metrics, debiased judging and no special hardware.</li>
+    </ol>
+  </div>
+</section>
+
+<section id="decisions" aria-labelledby="decisions-h">
+  <div class="container narrow">
+    <h2 id="decisions-h">Design Decisions</h2>
+    <h3>Metrics follow the task</h3>
+    <p>Each conversation's task type decides which metrics apply, so a diagnosis conversation is not judged like a weather question.</p>
+    <h3>Semantic judging, not BLEU or ROUGE</h3>
+    <p>Word-overlap scores miss whether advice is right for the farmer, so an LLM judge scores meaning.</p>
+    <h3>Swap-order debiasing</h3>
+    <p>LLM judges favour whichever answer they see first. The judge sees answers in both orders, and each score comes with a confidence interval.</p>
+    <h3>Runs anywhere, reproducibly</h3>
+    <p>An API judge (Gemini Flash) needs no GPU, and evaluating a live REST endpoint keeps runs reproducible.</p>
+  </div>
+</section>
+
+<section class="light" id="why" aria-labelledby="why-h">
+  <div class="container narrow">
+    <h2 id="why-h">Why It Matters for HCI</h2>
+    <div class="box">
+      <b>Judge the interaction, not the output</b>
+      An AI system should be judged on whether it helps a person in their actual situation, over the whole interaction. The same idea shaped how I evaluated <a href="pip.html">Pip</a>.
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="container">
+    <b style="color:#363636">More research</b>
+    <ul>
+      <li><a href="pip.html">Pip: GIF explanations for screen-reader users</a></li>
+      <li><a href="adaptive-wearables-review.html">Review: user-aware adaptive wearables</a></li>
+      <li><a href="scroll-timing.html">Breaking the scroll at the right moment</a></li>
+      <li><a href="smartwatch-data.html">Making sense of smartwatch data</a></li>
+      <li><a href="core-stack.html">CoRE Stack: water-harvesting site suitability</a></li>
+    </ul>
+    <p>&copy; 2026 Vaishnavi Yadav &middot; <a href="../index.html">Home</a> &middot; <a href="mailto:ivanhsiav18@gmail.com">ivanhsiav18@gmail.com</a></p>
+  </div>
+</footer>
 </body>
 </html>
