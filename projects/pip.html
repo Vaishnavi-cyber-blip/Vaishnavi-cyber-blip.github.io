@@ -143,7 +143,7 @@
 <section class="light" aria-labelledby="abstract">
   <div class="container narrow">
     <h2 id="abstract">Abstract</h2>
-    <p>Reaction GIFs and stickers carry much of the tone in online chats, but they rarely have alt text, and screen readers often announce them only as &ldquo;GIF&rdquo; or &ldquo;Sticker with no label&rdquo;. Describing what a GIF shows is not enough: its meaning depends on which message it answers, and in group chats that is often not the latest one. We present Pip, a Chrome extension for WhatsApp Web, Discord and Reddit, and a test chat called VibeRoom. Pip chooses context from the chat, including the message the GIF replies to and the sender's earlier messages, and asks a vision-language model for a short, hedged explanation on request. It also shows which message it thinks the GIF answers, so the user can correct it. In a technical pilot with two models, giving the model the chat made the biggest difference: fully correct meanings rose from 0&ndash;1 of 19 with the GIF alone to 11&ndash;14 with the latest five messages. Pip's own context selection did not improve meaning further (13 of 19 for both models), though it found the message being answered in every older-message case, mostly thanks to the platform's reply link. A first session with a blind user showed that Pip's keyboard shortcuts need to match the ones screen-reader users already rely on.</p>
+    <p>Reaction GIFs and stickers carry much of the tone in online chats, but they rarely have alt text, and screen readers often announce them only as &ldquo;GIF&rdquo; or &ldquo;Sticker with no label&rdquo;. Describing what a GIF shows is not enough: its meaning depends on which message it answers, and in group chats that is often not the latest one. We present Pip, a Chrome extension for WhatsApp Web, Discord and Reddit, and a test chat called VibeRoom. Pip chooses context from the chat, including the message the GIF replies to and the sender's earlier messages, and asks a vision-language model for a short, hedged explanation on request. It also shows which message it thinks the GIF answers, so the user can correct it. In a technical pilot with two vision-language models, adding chat context made the biggest difference: fully correct meanings rose from 0&ndash;1 of 19 with the GIF alone to 11&ndash;14 with the latest five messages. Pip's context helped both models find the message a GIF was answering in all 22 older-message answers, against 14 of 22 with the latest five, mostly through the platform's reply link; its effect on full meaning was mixed (Qwen 11 to 13 of 19, Gemini 14 to 13). A first session with a blind user showed that Pip's keyboard shortcuts need to match the ones screen-reader users already rely on.</p>
   </div>
 </section>
 
@@ -241,7 +241,7 @@
 <section class="light" id="results" aria-labelledby="results-h">
   <div class="container narrow">
     <h2 id="results-h">Pilot Results</h2>
-    <p>156 responses: 26 cases &times; 3 context conditions &times; 2 models. The main finding is that <b>giving the model the chat at all</b> is what helps: with the GIF alone, almost no answer got the meaning fully right. Pip's context selection did not beat the latest five messages on meaning. It did find the message the GIF answers in all 22 older-message answers, against 14 of 22 with the latest five, but in 9 of the 11 cases that came from the platform's own reply link.</p>
+    <p>156 responses: 26 cases &times; 3 context conditions &times; 2 models. Two findings stand out. First, <b>adding chat context</b> made the biggest difference: with the GIF alone, almost no answer got the meaning fully right. Second, <b>Pip's context found the message the GIF answers</b> in all 22 older-message answers, against 14 of 22 with the latest five; in 9 of the 11 cases this came from the platform's reply link. Its effect on full meaning was mixed: Qwen went from 11 to 13 of 19, and Gemini from 14 to 13.</p>
     <table>
       <caption>Meaning, on 19 held-out cases (right / partly right / wrong)</caption>
       <thead><tr><th scope="col">Context</th><th scope="col" class="num">Qwen 3.8 27B (Groq)</th><th scope="col" class="num">Gemini 3.5 Flash-Lite</th></tr></thead>
@@ -274,20 +274,38 @@
     <p class="status">In progress &middot; December 2026</p>
     <p>The pilot tested the models, not the people using Pip. On 18 December 2026 I watched a blind screen-reader user try Pip in VibeRoom, our test chat, for the first time.</p>
 
+    <table>
+      <caption>Participant (P1)</caption>
+      <tbody>
+        <tr><th scope="row">Vision</th><td>Blind since age 16</td></tr>
+        <tr><th scope="row">Age</th><td>Mid-20s</td></tr>
+        <tr><th scope="row">Background</th><td>Accessibility consultant</td></tr>
+        <tr><th scope="row">Screen readers</th><td>Uses several; expert user</td></tr>
+        <tr><th scope="row">Chat use</th><td>Chats a lot, every day</td></tr>
+        <tr><th scope="row">Session</th><td>About 45 minutes</td></tr>
+      </tbody>
+    </table>
+
     <h3>What I observed</h3>
     <ul>
-      <li>He found Pip hard to operate. The features worked; the keyboard shortcuts were the problem.</li>
-      <li>He relies on a set of shortcuts he uses every day, which he says are common among blind users. Pip's own keys didn't match them, so he had to learn new ones before Pip could help him.</li>
-      <!-- Add specifics here once you have them, e.g. which keys he tried first, where he got stuck, a quote (with his permission). -->
+      <li><b>He got stuck before reaching Pip.</b> VibeRoom's first screen asks for a name before you can join, and it had no keyboard shortcuts. This was the first barrier, and it wasn't part of Pip at all.</li>
+      <li><b>Getting an explanation took effort.</b> He had some trouble with pressing Enter to get an explanation.</li>
+      <li><b>Our shortcuts clashed with his other software.</b> Some of VibeRoom's shortcuts were already used by other apps running on his computer, so pressing them triggered those apps instead of Pip.</li>
+      <li><b>His habits didn't match our design.</b> He relies on a set of shortcuts he uses every day, which he says are common among blind users. Pip's keys didn't follow them, so he had to learn new ones before Pip could help him.</li>
+      <!-- Add a short quote from him here, with his permission. -->
     </ul>
 
     <h3>What I learned</h3>
-    <p>We had tested every shortcut with NVDA ourselves, so we knew they worked. We hadn't asked whether they felt familiar. Screen-reader users bring years of muscle memory, and a tool that ignores it adds work before it helps. One session with a real user showed what our own testing couldn't.</p>
+    <p>We had tested every shortcut with NVDA ourselves, so we knew they worked. We hadn't asked whether they felt familiar, or whether they clashed with the other tools a screen-reader user runs every day. We also tested Pip itself, but not the path to reach it: the first screen turned out to be the hardest part. One 45-minute session with an expert user showed what our own testing couldn't.</p>
 
     <h3>What I'm changing</h3>
-    <p>He is sharing the shortcuts he uses day to day, and I'm remapping Pip around them. These are the current VibeRoom shortcuts I'm reviewing against his list:</p>
+    <ul>
+      <li><b>The first screen:</b> make joining VibeRoom quick and fully keyboard- and screen-reader-friendly.</li>
+      <li><b>Shortcuts:</b> remap Pip around the shortcuts he uses day to day, avoid keys that clash with screen readers and other common tools, and let users choose their own keys.</li>
+      <li><b>Getting an explanation:</b> make it work in one simple step from wherever the user is.</li>
+    </ul>
     <table>
-      <caption>Pip's current shortcuts in VibeRoom</caption>
+      <caption>Pip's current shortcuts in VibeRoom, being reviewed against his list</caption>
       <thead><tr><th scope="col">Action</th><th scope="col">Current shortcut</th></tr></thead>
       <!-- When the new mapping is ready, add a third column: <th scope="col">New shortcut</th> -->
       <tbody>
@@ -300,7 +318,7 @@
         <tr><td>Jump to the message list</td><td><kbd>Alt+L</kbd></td></tr>
       </tbody>
     </table>
-    <p>Next, I'll test the new shortcuts with him again, and look at letting users choose their own keys.</p>
+    <p>Next, I'll test the changes with him again.</p>
   </div>
 </section>
 
