@@ -5,27 +5,303 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>User-Aware Adaptive Assistive Wearables: A Systematic Literature Review — Vaishnavi Yadav</title>
 <meta name="description" content="Wearables can sense when we are stressed, distracted or tired. We reviewed 73 papers to map how such systems sense a user's state and turn it into help that fits the moment.">
+<meta property="og:title" content="User-Aware Adaptive Assistive Wearables: A Systematic Literature Review">
+<meta property="og:description" content="A taxonomy of sensing, adaptation and intervention in adaptive wearables, from 73 papers.">
+<meta property="og:image" content="../media/slr-taxonomy.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Lato:ital,wght@0,400;0,700;0,900;1,400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="project.css">
+<link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;700&family=Noto+Sans:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    color: #4a4a4a;
+    background: #fff;
+    font: 17px/1.6 "Noto Sans", system-ui, sans-serif;
+  }
+  a { color: #3273dc; text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  a:focus-visible, summary:focus-visible { outline: 3px solid #3273dc; outline-offset: 2px; }
+  .skip { position: absolute; left: -9999px; }
+  .skip:focus { left: 12px; top: 12px; background: #fff; padding: 8px 12px; z-index: 1; }
+
+  .topbar { padding: 14px 20px; font-size: 15px; }
+  .container { max-width: 960px; margin: 0 auto; padding: 0 24px; }
+  .narrow { max-width: 800px; margin: 0 auto; }
+
+  /* Title block */
+  .hero { text-align: center; padding: 32px 0 8px; }
+  .hero h1 {
+    font-family: "Google Sans", "Noto Sans", sans-serif;
+    font-size: 2.6rem; line-height: 1.2; font-weight: 700;
+    color: #363636; margin: 0 auto 20px; max-width: 900px;
+  }
+  .authors { font-size: 1.25rem; margin: 0; }
+  .authors span { display: inline-block; margin: 0 10px; }
+  .affil { font-size: 1.1rem; margin: 6px 0 0; }
+  .venue { font-size: 1.1rem; margin: 10px 0 0; color: #363636; }
+  .links { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin: 22px 0 0; padding: 0; list-style: none; }
+  .btn {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: #363636; color: #fff; border-radius: 999px;
+    padding: 8px 20px; font-size: 1rem;
+  }
+  .btn:hover { background: #222; text-decoration: none; }
+  .btn svg { width: 16px; height: 16px; fill: currentColor; }
+  .paper-note { font-size: 0.95rem; color: #7a7a7a; margin: 14px auto 0; max-width: 620px; }
+
+  /* Teaser */
+  .teaser { padding: 28px 0 8px; text-align: center; }
+  .teaser img, .teaser video { width: 100%; height: auto; border-radius: 6px; }
+  .teaser .subtitle { font-size: 1.15rem; margin: 14px auto 0; max-width: 800px; color: #363636; }
+
+  /* Sections */
+  section { padding: 40px 0; }
+  section.light { background: #f5f5f5; }
+  h2 {
+    font-family: "Google Sans", "Noto Sans", sans-serif;
+    font-size: 2rem; font-weight: 500; color: #363636;
+    text-align: center; margin: 0 0 20px;
+  }
+  h3 { font-family: "Google Sans", "Noto Sans", sans-serif; font-size: 1.25rem; font-weight: 500; color: #363636; margin: 28px 0 8px; }
+  p { margin: 0 0 14px; }
+  ul, ol { padding-left: 24px; margin: 0 0 14px; }
+  li { margin: 5px 0; }
+  figure { margin: 20px 0; text-align: center; }
+  figure img { width: 100%; height: auto; border-radius: 6px; }
+  figcaption { font-size: 0.95rem; color: #7a7a7a; margin-top: 8px; }
+  .note { font-size: 0.95rem; color: #7a7a7a; }
+  .status { text-align: center; color: #7a7a7a; margin: -12px 0 20px; }
+
+  .chat { background: #f5f5f5; border-radius: 8px; padding: 14px 18px; margin: 14px 0; font-size: 0.95rem; }
+  .chat p { margin: 2px 0; }
+  .chat .gif { font-style: italic; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 0.95rem; margin: 14px 0 22px; }
+  caption { text-align: left; font-weight: 700; color: #363636; padding-bottom: 6px; }
+  th, td { text-align: left; padding: 8px 10px 8px 0; border-bottom: 1px solid #dbdbdb; vertical-align: top; }
+  thead th { color: #7a7a7a; font-weight: 700; }
+  tbody th { color: #363636; }
+  .num { text-align: right; padding-right: 0; padding-left: 10px; }
+
+  details { border-bottom: 1px solid #dbdbdb; padding: 10px 0; }
+  summary { cursor: pointer; font-weight: 700; color: #363636; }
+  details > div { padding-top: 6px; }
+
+  .box { background: #fff; border-left: 4px solid #3273dc; padding: 12px 18px; margin: 18px 0; border-radius: 0 6px 6px 0; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+  .box b { display: block; color: #363636; margin-bottom: 2px; }
+  kbd { font: 0.85rem ui-monospace, monospace; background: #f5f5f5; border: 1px solid #dbdbdb; border-radius: 4px; padding: 1px 6px; color: #363636; }
+
+  .tw { overflow-x: auto; }
+  .pill { display: inline-block; font-size: 0.8rem; padding: 1px 8px; border-radius: 999px; }
+  .pill.ok { background: #e6f4ea; color: #1e6b34; }
+  .pill.no { background: #f1f1f1; color: #5c5c5c; }
+  .stage { margin-top: 22px; }
+  .stage p.q { font-style: italic; margin: 0 0 6px; }
+  footer { padding: 36px 0 48px; font-size: 0.95rem; text-align: center; color: #7a7a7a; }
+  footer ul { list-style: none; padding: 0; margin: 10px 0 20px; }
+
+  @media (max-width: 640px) {
+    .hero h1 { font-size: 1.9rem; }
+    h2 { font-size: 1.6rem; }
+    .authors { font-size: 1.1rem; }
+  }
+</style>
 </head>
 <body>
-<div class="progress" aria-hidden="true"></div>
-<header class="phead">
-  <a class="back" href="../index.html#research">&#8592; Vaishnavi Yadav &middot; all research</a>
-  <div class="kicker">Systematic review &middot; Wearables &middot; Augmented Human Lab, NUS</div>
-  <h1>User-Aware Adaptive Assistive Wearables: A Systematic Literature Review</h1>
-  <p class="lede">Wearables can sense when we are stressed, distracted or tired. We reviewed 73 papers to map how such systems sense a user's state and turn it into help that fits the moment.</p>
-  <span class="status">Under review at the International Journal of Human&ndash;Computer Interaction (IJHCI)</span>
-  <dl class="glance"><div><dt>My role</dt><dd>Co-author; full-text review and data extraction for 15 papers</dd></div><div><dt>With</dt><dd>Dinithi Dissanayake and the Augmented Human Lab, NUS</dd></div><div><dt>Corpus</dt><dd>3,918 papers screened &rarr; 73 analysed</dd></div><div><dt>Sources</dt><dd>ACM Digital Library, Scopus</dd></div></dl>
+<a class="skip" href="#main">Skip to content</a>
+<div class="topbar"><a href="../index.html#research">&larr; Vaishnavi Yadav &middot; all research</a></div>
+
+<header class="hero">
+  <div class="container">
+    <h1>User-Aware Adaptive Assistive Wearables: A Systematic Literature Review</h1>
+    <p class="authors">
+      <span>Dinithi Dissanayake<sup>1</sup></span>
+      <span>Hyung Woon Lee<sup>2</sup></span>
+      <span><a href="../index.html">Vaishnavi Yadav</a><sup>1</sup></span>
+      <span>Yize Wei<sup>1</sup></span>
+      <span>Moritz Alexander Messerschmidt<sup>1</sup></span>
+      <span>Suranga Nanayakkara<sup>1</sup></span>
+    </p>
+    <p class="affil"><sup>1</sup>Augmented Human Lab, National University of Singapore &nbsp;&nbsp; <sup>2</sup>MIT Media Lab</p>
+    <p class="venue">Under review at the International Journal of Human&ndash;Computer Interaction (IJHCI)</p>
+    <ul class="links">
+      <li><a class="btn" href="https://drive.google.com/file/d/1KTKPSavVsIaXIb8XegPZf2aYtraWrhNz/view?usp=sharing" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2h9l5 5v15H6z"/></svg>Paper (PDF)</a></li>
+      <li><a class="btn" href="https://slruaaaws-repo.github.io/SLR/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3h4v18H4zm6 0h4v18h-4zm5.5 1.2 3.9-1 4.4 17.4-3.9 1z"/></svg>Paper library</a></li>
+    </ul>
+  </div>
 </header>
-<div class="layout">
-  <nav class="toc" aria-label="On this page"><b>On this page</b><a href="#why">Why this review</a><a href="#define">What counts</a><a href="#method">Screening</a><a href="#taxonomy">The taxonomy</a><a href="#insights">Design trade-offs we saw</a><a href="#contrib">My contribution</a><a href="#mine">How it connects to my work</a><a href="#links">Links</a></nav>
-  <article><section id="why"><h2>Why this review</h2><p>Help that arrives at the wrong moment can do more harm than good. Picture a navigation aid giving long directions to a driver who is already overloaded; a system that senses that state could say just &ldquo;Right&rdquo; instead. Systems like this are increasingly common in HCI, but the work is scattered across single studies, and no one had reviewed them systematically.</p></section><section id="define"><h2>What counts</h2><p>We call these systems <b>User-Aware Adaptive Assistive Wearables (UAAAWs)</b>. A system is included if it does all three:</p><div class="cards three"><div class="card"><span class="tag">1</span><b>Senses the user</b><p>Infers a user's state or behaviour.</p></div><div class="card"><span class="tag">2</span><b>Adapts</b><p>Changes its assistance in response.</p></div><div class="card"><span class="tag">3</span><b>Assists</b><p>Serves an assistive or augmentative purpose.</p></div></div></section><section id="method"><h2>Screening</h2><div class="bars"><div class="brow"><span class="bl">Records screened</span><div class="track"><i class="m" style="width:100.0%"></i></div><span class="bv">3,918</span></div><div class="brow"><span class="bl">Papers analysed</span><div class="track"><i class="m" style="width:1.9%"></i></div><span class="bv">73</span></div></div><p class="small" style="margin-top:8px">Only about 1.9% of screened records met all three criteria.</p></section><section id="taxonomy"><h2>The taxonomy</h2><figure class="zoom"><img src="../media/slr-taxonomy.png" alt="Taxonomy: wearables, user sensing, adaptation technique, trigger, intervention." loading="lazy"><figcaption>From user sensing (RQ1) to adaptation (RQ2) to trigger and intervention (RQ3). <span style="float:right">Click to enlarge</span></figcaption></figure><div class="switch" data-switch><p class="hint">Click a stage of the taxonomy:</p><div class="seg" role="tablist"><button type="button" role="tab" data-k="sense" aria-selected="true">1 · User sensing</button><button type="button" role="tab" data-k="adapt" aria-selected="false">2 · Adaptation</button><button type="button" role="tab" data-k="trig" aria-selected="false">3 · Trigger</button><button type="button" role="tab" data-k="int" aria-selected="false">4 · Intervention</button></div><div class="panel" role="tabpanel" data-k="sense"><p><b>What state does the wearable read?</b></p><div class="cards"><div class="card"><b>Cognitive</b><p>Attention, cognitive load, engagement.</p></div><div class="card"><b>Physical</b><p>Movement, posture, muscle activity.</p></div><div class="card"><b>Affective</b><p>Stress, emotion, arousal.</p></div><div class="card"><b>Other</b><p>States outside these three groups.</p></div></div></div><div class="panel" role="tabpanel" data-k="adapt"><p><b>How does the system decide what to change?</b></p><div class="cards three"><div class="card"><b>Rule-based</b><p>Parameter thresholds, finite state machines.</p></div><div class="card"><b>Optimisation</b><p>Optimisation schemes, multi-armed bandits.</p></div><div class="card"><b>Learning</b><p>Machine learning, deep learning, reinforcement learning.</p></div><div class="card"><b>LLM &amp; agentic</b><p>Language models and agents that plan the response.</p></div></div></div><div class="panel" role="tabpanel" data-k="trig"><p><b>When does the adaptation happen?</b></p><div class="cards three"><div class="card"><b>Continuous</b><p>Adapts all the time.</p></div><div class="card"><b>System-initiated</b><p>The system decides the moment.</p></div><div class="card"><b>User-initiated</b><p>The person asks for help.</p></div></div></div><div class="panel" role="tabpanel" data-k="int"><p><b>What does the help look like?</b></p><div class="cards"><div class="card"><b>Timing</b><p>Proactive or reactive.</p></div><div class="card"><b>Type</b><p>What kind of support is given.</p></div><div class="card"><b>Style</b><p>Implicit or explicit.</p></div><div class="card"><b>Feedback modality</b><p>Through which sense: touch, sound, sight.</p></div></div></div></div></section><section id="insights"><h2>Design trade-offs we saw</h2><ul><li><b>Explicit vs implicit</b> interventions: a clear prompt or a subtle cue.</li><li><b>Internal vs external context</b>: combining the user's state with what is happening around them.</li><li><b>Personalisation vs scalability</b>: tuned models work better but are harder to deploy widely.</li><li><b>Form factor and complexity</b>: practical choices about where the device sits and how sophisticated the adaptation needs to be.</li></ul></section><section id="contrib"><h2>My contribution</h2><p>I did full-text review and data extraction for <b>15 papers</b>. For each one I completed the review's extraction form (about 57 fields), then the team decided inclusion: 12 were kept and 3 were excluded after full-text reading.</p><div class="cards three"><div class="card"><b>Sensing</b><p>Which user state is sensed, and how (sensors, modalities, other context).</p></div><div class="card"><b>Adaptation</b><p>Mechanism, trigger, rule-based or AI logic, decision method, user profiling.</p></div><div class="card"><b>Intervention &amp; evaluation</b><p>Timing, style, type, feedback modality, real-time capability, user study.</p></div></div><details><summary>The 15 papers I reviewed</summary><div><div class="tw"><table><thead><tr><th>Title</th><th>Venue</th><th>Year</th><th>Outcome</th></tr></thead><tbody><tr><td>EmojiFan: Designing A Social Interface Supporting Facial Expression Interaction for Blind and Low Vision People in Party Settings</td><td>CHI</td><td class="n">2026</td><td><span class="pill no">excluded after full text</span></td></tr><tr><td>Sensing and Modulating the Feel of a Drink: A Personalized Approach via Laryngeal Thermal Feedback</td><td>CHI</td><td class="n">2026</td><td><span class="pill no">excluded after full text</span></td></tr><tr><td>An Emotion Aware Driving Assistant Using Multimodal Recognition and Regulation</td><td>IEEE Open Journal of the Computer Society</td><td class="n">2026</td><td><span class="pill ok">included</span></td></tr><tr><td>A Pilot Study of a Gamified CBT-Based Digital Approach for Body Image Distress and Appearance-Related Concerns</td><td>Human Behavior and Emerging Technologies</td><td class="n">2026</td><td><span class="pill ok">included</span></td></tr><tr><td>Real-World Gait Speed Estimation: An AI-Based Approach for Adaptive Wearable Devices Integration</td><td>IEEE Access</td><td class="n">2026</td><td><span class="pill ok">included</span></td></tr><tr><td>Bionic soft robotic glove with EMG-based gesture and grip strength synchronized prediction for grasping assistance</td><td>Biomedical Signal Processing and Control</td><td class="n">2026</td><td><span class="pill ok">included</span></td></tr><tr><td>New Method to Motivate Participation in Daily Life/Everyday Life Activities Using Sensor-Based Smart Application Translating Intention into Action (TIA)</td><td>Sensors</td><td class="n">2026</td><td><span class="pill ok">included</span></td></tr><tr><td>Hand Gesture Intention Detection Using sEMG and Transfer Learning in Stroke Survivors</td><td>IEEE Journal of Biomedical and Health Informatics</td><td class="n">2026</td><td><span class="pill no">excluded after full text</span></td></tr><tr><td>ParCuR—A Novel AI-Enabled Gait Cueing Wearable for Patients with Parkinson’s Disease</td><td>Sensors</td><td class="n">2025</td><td><span class="pill ok">included</span></td></tr><tr><td>Retiplus: Augmented Reality Rehabilitation System to Enhance Autonomy and Quality of Life in Individuals with Low Vision</td><td>Electronics (Switzerland)</td><td class="n">2025</td><td><span class="pill ok">included</span></td></tr><tr><td>Streamlining Wearable Robot Personalization With Physiological Sensors</td><td>Proc. SPIE</td><td class="n">2025</td><td><span class="pill ok">included</span></td></tr><tr><td>From Preference to Performance: Patient-Centered Design of Multimodal Cueing in Parkinson&#x27;s Disease Gait Training</td><td>CHI</td><td class="n">2026</td><td><span class="pill ok">included</span></td></tr><tr><td>Designing for Long-Term Emotion Regulation: A Breathing Biofeedback Game for Women in Compulsory Isolation Drug Rehabilitation Centers</td><td>CHI</td><td class="n">2026</td><td><span class="pill ok">included</span></td></tr><tr><td>ProMemAssist: Exploring Timely Proactive Assistance Through Working Memory Modeling in Multi-Modal Wearable Devices</td><td>UIST</td><td class="n">2025</td><td><span class="pill ok">included</span></td></tr><tr><td>Vid2Coach: Transforming How-To Videos into Task Assistants</td><td>UIST</td><td class="n">2025</td><td><span class="pill ok">included</span></td></tr></tbody></table></div></div></details></section><section id="mine"><h2>How it connects to my work</h2><div class="callout"><b>The common question</b>When and how should a system step in? My <a href="scroll-timing.html">interruption-timing study</a> tests timing and modality directly, and <a href="pip.html">Pip</a> is an example of user-initiated, on-demand help.</div></section><section id="links"><h2>Links</h2><div class="plinks"><a class="main" href="https://slruaaaws-repo.github.io/SLR/" target="_blank" rel="noopener">Browse the paper library</a></div><p class="small" style="margin-top:6px">The 73 papers, organised by our taxonomy and open to contributions.</p></section></article>
+
+<main id="main">
+
+<div class="teaser">
+  <div class="container">
+    <img src="../media/slr-taxonomy.png" alt="Taxonomy of user-aware adaptive assistive wearables, in four stages: the wearable and user sensing, the adaptation technique, the trigger, and the intervention.">
+    <p class="subtitle">We reviewed <b>73 papers</b>, from 3,918 screened, to map how wearables sense a user's state and turn it into help that fits the moment.</p>
+  </div>
 </div>
-<div class="more"><h2>More research</h2><div class="mgrid"><a href="pip.html"><img src="../media/thumbs/pip.jpg" alt="" loading="lazy"><span>Pip: GIF explanations for screen-reader users</span></a><a href="scroll-timing.html"><img src="../media/thumbs/scroll.svg" alt="" loading="lazy"><span>Breaking the scroll at the right moment</span></a><a href="smartwatch-data.html"><img src="../media/thumbs/smartwatch.jpg" alt="" loading="lazy"><span>Making sense of smartwatch data</span></a><a href="conveval.html"><img src="../media/thumbs/conveval.jpg" alt="" loading="lazy"><span>ConvEval: evaluating advisory chatbots</span></a><a href="core-stack.html"><img src="../media/thumbs/core-stack.jpg" alt="" loading="lazy"><span>CoRE Stack: water-harvesting site suitability</span></a></div></div>
-<footer>&copy; 2026 Vaishnavi Yadav &middot; <a href="../index.html">Home</a> &middot; <a href="mailto:ivanhsiav18@gmail.com">ivanhsiav18@gmail.com</a></footer>
-<script src="project.js"></script>
+
+<section class="light" aria-labelledby="abstract">
+  <div class="container narrow">
+    <h2 id="abstract">Abstract</h2>
+    <p>Wearable technologies such as smartwatches and smart glasses are increasingly becoming a part of our everyday lives. For example, a smartwatch that senses a lapse in attention and responds with a subtle haptic vibration shows how wearables can assist, as well as adapt, to our internal states. Such adaptive feedback highlights the broader potential of wearables to offer the right amount of support at the right time.</p>
+    <p>However, there's currently no consolidated taxonomy that characterizes how these adaptive wearables are designed. In this systematic review, we analyze a carefully selected corpus of 73 papers (from an initial pool of 3,918 papers) and propose a taxonomy of sensing modalities, adaptation techniques, and intervention strategies that provides a structured overview of the field and supports the design of future adaptive wearable systems. We also provide an open-to-contribute repository to enable the community to collaboratively expand this knowledge base.</p>
+  </div>
+</section>
+
+<section id="why" aria-labelledby="why-h">
+  <div class="container narrow">
+    <h2 id="why-h">Why This Review</h2>
+    <p>Help that arrives at the wrong moment can do more harm than good. Picture a navigation aid giving long directions to a driver who is already overloaded; a system that senses that state could say just &ldquo;Right&rdquo; instead. Systems like this are increasingly common in HCI, but the work is scattered across single studies, and no one had reviewed them systematically.</p>
+  </div>
+</section>
+
+<section class="light" id="define" aria-labelledby="define-h">
+  <div class="container narrow">
+    <h2 id="define-h">What Counts</h2>
+    <p>We call these systems <b>User-Aware Adaptive Assistive Wearables (UAAAWs)</b>. A system is included if it does all three:</p>
+    <ol>
+      <li><b>Senses the user:</b> it infers the user's state or behaviour.</li>
+      <li><b>Adapts:</b> it changes its assistance in response.</li>
+      <li><b>Assists:</b> it serves an assistive or augmentative purpose.</li>
+    </ol>
+  </div>
+</section>
+
+<section id="method" aria-labelledby="method-h">
+  <div class="container narrow">
+    <h2 id="method-h">Screening</h2>
+    <p>We searched the ACM Digital Library and Scopus and screened <b>3,918 records</b>. Only <b>73 papers</b>, about 1.9%, met all three criteria and were analysed in full.</p>
+  </div>
+</section>
+
+<section class="light" id="taxonomy" aria-labelledby="taxonomy-h">
+  <div class="container narrow">
+    <h2 id="taxonomy-h">The Taxonomy</h2>
+    <p>The taxonomy follows a system from user sensing (RQ1) to adaptation (RQ2) to trigger and intervention (RQ3).</p>
+    <div class="stage">
+      <h3>1 &middot; User sensing</h3>
+      <p class="q">What state does the wearable read?</p>
+      <ul>
+        <li><b>Cognitive:</b> attention, cognitive load, engagement.</li>
+        <li><b>Physical:</b> movement, posture, muscle activity.</li>
+        <li><b>Affective:</b> stress, emotion, arousal.</li>
+        <li><b>Other:</b> states outside these three groups.</li>
+      </ul>
+    </div>
+    <div class="stage">
+      <h3>2 &middot; Adaptation</h3>
+      <p class="q">How does the system decide what to change?</p>
+      <ul>
+        <li><b>Rule-based:</b> parameter thresholds, finite state machines.</li>
+        <li><b>Optimisation:</b> optimisation schemes, multi-armed bandits.</li>
+        <li><b>Learning:</b> machine learning, deep learning, reinforcement learning.</li>
+        <li><b>LLM and agentic:</b> language models and agents that plan the response.</li>
+      </ul>
+    </div>
+    <div class="stage">
+      <h3>3 &middot; Trigger</h3>
+      <p class="q">When does the adaptation happen?</p>
+      <ul>
+        <li><b>Continuous:</b> it adapts all the time.</li>
+        <li><b>System-initiated:</b> the system decides the moment.</li>
+        <li><b>User-initiated:</b> the person asks for help.</li>
+      </ul>
+    </div>
+    <div class="stage">
+      <h3>4 &middot; Intervention</h3>
+      <p class="q">What does the help look like?</p>
+      <ul>
+        <li><b>Timing:</b> proactive or reactive.</li>
+        <li><b>Type:</b> what kind of support is given.</li>
+        <li><b>Style:</b> implicit or explicit.</li>
+        <li><b>Feedback modality:</b> through which sense: touch, sound or sight.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section id="insights" aria-labelledby="insights-h">
+  <div class="container narrow">
+    <h2 id="insights-h">Design Trade-offs We Saw</h2>
+    <ul>
+      <li><b>Explicit vs implicit</b> interventions: a clear prompt or a subtle cue.</li>
+      <li><b>Internal vs external context</b>: combining the user's state with what is happening around them.</li>
+      <li><b>Personalisation vs scalability</b>: tuned models work better but are harder to deploy widely.</li>
+      <li><b>Form factor and complexity</b>: practical choices about where the device sits and how sophisticated the adaptation needs to be.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="light" id="contrib" aria-labelledby="contrib-h">
+  <div class="container narrow">
+    <h2 id="contrib-h">My Contribution</h2>
+    <p>I did full-text review and data extraction for <b>15 papers</b>. For each one I completed the review's extraction form (about 57 fields), then the team decided inclusion: 12 were kept and 3 were excluded after full-text reading. The form covered:</p>
+    <ul>
+      <li><b>Sensing:</b> which user state is sensed, and how (sensors, modalities, other context).</li>
+      <li><b>Adaptation:</b> mechanism, trigger, rule-based or AI logic, decision method, user profiling.</li>
+      <li><b>Intervention and evaluation:</b> timing, style, type, feedback modality, real-time capability, user study.</li>
+    </ul>
+    <details>
+      <summary>The 15 papers I reviewed</summary>
+      <div class="tw">
+        <table>
+          <thead><tr><th scope="col">Title</th><th scope="col">Venue</th><th scope="col">Year</th><th scope="col">Outcome</th></tr></thead>
+          <tbody>
+          <tr><td>EmojiFan: Designing A Social Interface Supporting Facial Expression Interaction for Blind and Low Vision People in Party Settings</td><td>CHI</td><td>2026</td><td><span class="pill no">Excluded after full text</span></td></tr>
+          <tr><td>Sensing and Modulating the Feel of a Drink: A Personalized Approach via Laryngeal Thermal Feedback</td><td>CHI</td><td>2026</td><td><span class="pill no">Excluded after full text</span></td></tr>
+          <tr><td>An Emotion Aware Driving Assistant Using Multimodal Recognition and Regulation</td><td>IEEE Open Journal of the Computer Society</td><td>2026</td><td><span class="pill ok">Included</span></td></tr>
+          <tr><td>A Pilot Study of a Gamified CBT-Based Digital Approach for Body Image Distress and Appearance-Related Concerns</td><td>Human Behavior and Emerging Technologies</td><td>2026</td><td><span class="pill ok">Included</span></td></tr>
+          <tr><td>Real-World Gait Speed Estimation: An AI-Based Approach for Adaptive Wearable Devices Integration</td><td>IEEE Access</td><td>2026</td><td><span class="pill ok">Included</span></td></tr>
+          <tr><td>Bionic soft robotic glove with EMG-based gesture and grip strength synchronized prediction for grasping assistance</td><td>Biomedical Signal Processing and Control</td><td>2026</td><td><span class="pill ok">Included</span></td></tr>
+          <tr><td>New Method to Motivate Participation in Daily Life/Everyday Life Activities Using Sensor-Based Smart Application Translating Intention into Action (TIA)</td><td>Sensors</td><td>2026</td><td><span class="pill ok">Included</span></td></tr>
+          <tr><td>Hand Gesture Intention Detection Using sEMG and Transfer Learning in Stroke Survivors</td><td>IEEE Journal of Biomedical and Health Informatics</td><td>2026</td><td><span class="pill no">Excluded after full text</span></td></tr>
+          <tr><td>ParCuR&mdash;A Novel AI-Enabled Gait Cueing Wearable for Patients with Parkinson&rsquo;s Disease</td><td>Sensors</td><td>2025</td><td><span class="pill ok">Included</span></td></tr>
+          <tr><td>Retiplus: Augmented Reality Rehabilitation System to Enhance Autonomy and Quality of Life in Individuals with Low Vision</td><td>Electronics (Switzerland)</td><td>2025</td><td><span class="pill ok">Included</span></td></tr>
+          <tr><td>Streamlining Wearable Robot Personalization With Physiological Sensors</td><td>Proc. SPIE</td><td>2025</td><td><span class="pill ok">Included</span></td></tr>
+          <tr><td>From Preference to Performance: Patient-Centered Design of Multimodal Cueing in Parkinson&rsquo;s Disease Gait Training</td><td>CHI</td><td>2026</td><td><span class="pill ok">Included</span></td></tr>
+          <tr><td>Designing for Long-Term Emotion Regulation: A Breathing Biofeedback Game for Women in Compulsory Isolation Drug Rehabilitation Centers</td><td>CHI</td><td>2026</td><td><span class="pill ok">Included</span></td></tr>
+          <tr><td>ProMemAssist: Exploring Timely Proactive Assistance Through Working Memory Modeling in Multi-Modal Wearable Devices</td><td>UIST</td><td>2025</td><td><span class="pill ok">Included</span></td></tr>
+          <tr><td>Vid2Coach: Transforming How-To Videos into Task Assistants</td><td>UIST</td><td>2025</td><td><span class="pill ok">Included</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </details>
+  </div>
+</section>
+
+<section id="mine" aria-labelledby="mine-h">
+  <div class="container narrow">
+    <h2 id="mine-h">How It Connects to My Work</h2>
+    <div class="box">
+      <b>The common question</b>
+      When and how should a system step in? My <a href="scroll-timing.html">interruption-timing study</a> tests timing and modality directly, and <a href="pip.html">Pip</a> is an example of user-initiated, on-demand help.
+    </div>
+  </div>
+</section>
+
+<section class="light" id="library" aria-labelledby="library-h">
+  <div class="container narrow" style="text-align:center">
+    <h2 id="library-h">Paper Library</h2>
+    <p>The 73 papers, organised by our taxonomy and open to contributions.</p>
+    <p><a class="btn" href="https://slruaaaws-repo.github.io/SLR/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3h4v18H4zm6 0h4v18h-4zm5.5 1.2 3.9-1 4.4 17.4-3.9 1z"/></svg>Browse the paper library</a></p>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="container">
+    <b style="color:#363636">More research</b>
+    <ul>
+      <li><a href="pip.html">Pip: GIF explanations for screen-reader users</a></li>
+      <li><a href="scroll-timing.html">Breaking the scroll at the right moment</a></li>
+      <li><a href="smartwatch-data.html">Making sense of smartwatch data</a></li>
+      <li><a href="conveval.html">ConvEval: evaluating advisory chatbots</a></li>
+      <li><a href="core-stack.html">CoRE Stack: water-harvesting site suitability</a></li>
+    </ul>
+    <p>&copy; 2026 Vaishnavi Yadav &middot; <a href="../index.html">Home</a> &middot; <a href="mailto:ivanhsiav18@gmail.com">ivanhsiav18@gmail.com</a></p>
+  </div>
+</footer>
 </body>
 </html>
