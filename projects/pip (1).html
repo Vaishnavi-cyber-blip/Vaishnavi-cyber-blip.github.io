@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pip: Context-Aware GIF Explanations for Blind and Low-Vision Chat Users</title>
+<meta name="description" content="Reaction GIFs carry tone in chats but rarely have alt text. Pip tells screen-reader users what a GIF most likely means in the conversation, and shows which message it thinks the GIF answers so they can correct it.">
+<meta property="og:title" content="Pip: Context-Aware GIF Explanations for Blind and Low-Vision Chat Users">
+<meta property="og:description" content="Pip tells screen-reader users what a GIF most likely means in the conversation, and which message it thinks the GIF answers.">
+<meta property="og:image" content="../media/pip-video-thumbnail.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;700&family=Noto+Sans:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    color: #4a4a4a;
+    background: #fff;
+    font: 17px/1.6 "Noto Sans", system-ui, sans-serif;
+  }
+  a { color: #3273dc; text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  a:focus-visible, summary:focus-visible { outline: 3px solid #3273dc; outline-offset: 2px; }
+  .skip { position: absolute; left: -9999px; }
+  .skip:focus { left: 12px; top: 12px; background: #fff; padding: 8px 12px; z-index: 1; }
+
+  .topbar { padding: 14px 20px; font-size: 15px; }
+  .container { max-width: 960px; margin: 0 auto; padding: 0 24px; }
+  .narrow { max-width: 800px; margin: 0 auto; }
+
+  /* Title block */
+  .hero { text-align: center; padding: 32px 0 8px; }
+  .hero h1 {
+    font-family: "Google Sans", "Noto Sans", sans-serif;
+    font-size: 2.6rem; line-height: 1.2; font-weight: 700;
+    color: #363636; margin: 0 auto 20px; max-width: 900px;
+  }
+  .authors { font-size: 1.25rem; margin: 0; }
+  .authors span { display: inline-block; margin: 0 10px; }
+  .affil { font-size: 1.1rem; margin: 6px 0 0; }
+  .venue { font-size: 1.1rem; margin: 10px 0 0; color: #363636; }
+  .links { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin: 22px 0 0; padding: 0; list-style: none; }
+  .btn {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: #363636; color: #fff; border-radius: 999px;
+    padding: 8px 20px; font-size: 1rem;
+  }
+  .btn:hover { background: #222; text-decoration: none; }
+  .btn svg { width: 16px; height: 16px; fill: currentColor; }
+  .paper-note { font-size: 0.95rem; color: #7a7a7a; margin: 14px auto 0; max-width: 620px; }
+
+  /* Teaser */
+  .teaser { padding: 28px 0 8px; text-align: center; }
+  .teaser img, .teaser video { width: 100%; height: auto; border-radius: 6px; }
+  .teaser .subtitle { font-size: 1.15rem; margin: 14px auto 0; max-width: 800px; color: #363636; }
+
+  /* Sections */
+  section { padding: 40px 0; }
+  section.light { background: #f5f5f5; }
+  h2 {
+    font-family: "Google Sans", "Noto Sans", sans-serif;
+    font-size: 2rem; font-weight: 500; color: #363636;
+    text-align: center; margin: 0 0 20px;
+  }
+  h3 { font-family: "Google Sans", "Noto Sans", sans-serif; font-size: 1.25rem; font-weight: 500; color: #363636; margin: 28px 0 8px; }
+  p { margin: 0 0 14px; }
+  ul, ol { padding-left: 24px; margin: 0 0 14px; }
+  li { margin: 5px 0; }
+  figure { margin: 20px 0; text-align: center; }
+  figure img { width: 100%; height: auto; border-radius: 6px; }
+  figcaption { font-size: 0.95rem; color: #7a7a7a; margin-top: 8px; }
+  .note { font-size: 0.95rem; color: #7a7a7a; }
+  .status { text-align: center; color: #7a7a7a; margin: -12px 0 20px; }
+
+  .chat { background: #f5f5f5; border-radius: 8px; padding: 14px 18px; margin: 14px 0; font-size: 0.95rem; }
+  .chat p { margin: 2px 0; }
+  .chat .gif { font-style: italic; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 0.95rem; margin: 14px 0 22px; }
+  caption { text-align: left; font-weight: 700; color: #363636; padding-bottom: 6px; }
+  th, td { text-align: left; padding: 8px 10px 8px 0; border-bottom: 1px solid #dbdbdb; vertical-align: top; }
+  thead th { color: #7a7a7a; font-weight: 700; }
+  tbody th { color: #363636; }
+  .num { text-align: right; padding-right: 0; padding-left: 10px; }
+
+  details { border-bottom: 1px solid #dbdbdb; padding: 10px 0; }
+  summary { cursor: pointer; font-weight: 700; color: #363636; }
+  details > div { padding-top: 6px; }
+
+  .box { background: #fff; border-left: 4px solid #3273dc; padding: 12px 18px; margin: 18px 0; border-radius: 0 6px 6px 0; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+  .box b { display: block; color: #363636; margin-bottom: 2px; }
+  kbd { font: 0.85rem ui-monospace, monospace; background: #f5f5f5; border: 1px solid #dbdbdb; border-radius: 4px; padding: 1px 6px; color: #363636; }
+
+  footer { padding: 36px 0 48px; font-size: 0.95rem; text-align: center; color: #7a7a7a; }
+  footer ul { list-style: none; padding: 0; margin: 10px 0 20px; }
+
+  @media (max-width: 640px) {
+    .hero h1 { font-size: 1.9rem; }
+    h2 { font-size: 1.6rem; }
+    .authors { font-size: 1.1rem; }
+  }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="topbar"><a href="../index.html#research">&larr; Vaishnavi Yadav &middot; all research</a></div>
+
+<header class="hero">
+  <div class="container">
+    <h1>Pip: Context-Aware GIF Explanations for Blind and Low-Vision Chat Users</h1>
+    <p class="authors">
+      <span><a href="../index.html">Vaishnavi Yadav</a><sup>1</sup></span>
+      <span>Gaurav Rajput<sup>2</sup></span>
+    </p>
+    <p class="affil"><sup>1</sup>Independent Researcher, Lucknow &nbsp;&nbsp; <sup>2</sup>Indian Institute of Technology Delhi</p>
+    <p class="venue">Research prototype &middot; 2026 &middot; In progress</p>
+    <ul class="links">
+      <li><a class="btn" href="#demo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Video</a></li>
+      <li><a class="btn" href="https://pip-start.onrender.com/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v12H7l-3 3z"/></svg>Try VibeRoom</a></li>
+      <li><a class="btn" href="https://drive.google.com/file/d/1gNyOQ0Celf93JqfETUOLjd-Z5xwt97kB/view?usp=sharing" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2h9l5 5v15H6z"/></svg>Paper (PDF)</a></li>
+      <!-- Add when ready:
+      <li><a class="btn" href="CODE_URL"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6l-6 6 6 6 1.4-1.4L4.8 12l4.6-4.6zm8 0l-1.4 1.4 4.6 4.6-4.6 4.6L16 18l6-6z"/></svg>Code</a></li>
+      -->
+    </ul>
+    <p class="paper-note">Not accepted at IUI 2027, but the reviews gave me a clear plan for the next version. <a href="#feedback">See what I'm changing</a></p>
+  </div>
+</header>
+
+<main id="main">
+
+<div class="teaser" id="demo">
+  <div class="container">
+    <video controls preload="metadata" poster="../media/pip-video-thumbnail.jpg" aria-describedby="demo-desc">
+      <source src="../media/pip-demo.mp4" type="video/mp4">
+      Your browser cannot play this video.
+    </video>
+    <p class="note" id="demo-desc" style="margin-top:6px">Demo, about 5 minutes: Pip explaining GIFs and stickers in WhatsApp Web and Discord with a screen reader.</p>
+    <p class="subtitle"><b>Pip</b> tells screen-reader users what a GIF most likely <em>means</em> in the conversation, and shows which message it thinks the GIF answers, so they can correct it.</p>
+  </div>
+</div>
+
+<section class="light" aria-labelledby="abstract">
+  <div class="container narrow">
+    <h2 id="abstract">Abstract</h2>
+    <p>Reaction GIFs and stickers carry much of the tone in online chats, but they rarely have alt text, and screen readers often announce them only as &ldquo;GIF&rdquo; or &ldquo;Sticker with no label&rdquo;. Describing what a GIF shows is not enough: its meaning depends on which message it answers, and in group chats that is often not the latest one. We present Pip, a Chrome extension for WhatsApp Web, Discord and Reddit, and a test chat called VibeRoom. Pip chooses context from the chat, including the message the GIF replies to and the sender's earlier messages, and asks a vision-language model for a short, hedged explanation on request. It also shows which message it thinks the GIF answers, so the user can correct it. In a technical pilot with two vision-language models, adding chat context made the biggest difference: fully correct meanings rose from 0&ndash;1 of 19 with the GIF alone to 11&ndash;14 with the latest five messages. Pip's context helped both models find the message a GIF was answering in all 22 older-message answers, against 14 of 22 with the latest five, mostly through the platform's reply link; its effect on full meaning was mixed (Qwen 11 to 13 of 19, Gemini 14 to 13). A first session with a blind user showed that Pip's keyboard shortcuts need to match the ones screen-reader users already rely on.</p>
+  </div>
+</section>
+
+<section id="problem" aria-labelledby="problem-h">
+  <div class="container narrow">
+    <h2 id="problem-h">The Problem</h2>
+    <p>On WhatsApp Web, a screen reader may announce a sticker only as &ldquo;Sticker with no label&rdquo;. Of about 300,000 Twitter GIFs studied in earlier work, only 0.04% had alt text. Describing the picture is not enough either: the same GIF means different things depending on which message it answers, and group chats interleave.</p>
+    <p>An example, based on a real pilot case:</p>
+    <div class="chat" role="group" aria-label="Example group chat">
+      <p><b>Rohan:</b> Dadi is in hospital again, feeling really low today</p>
+      <p><b>Kabir:</b> India won!! What a finish 🏏</p>
+      <p><b>Rohan:</b> yesss</p>
+      <p><b>Kabir:</b> anyone up for dinner?</p>
+      <p class="gif"><b>Meera:</b> [GIF: two friends hugging]</p>
+    </div>
+    <table>
+      <caption>What a model says, depending on what it sees</caption>
+      <thead><tr><th scope="col">Model sees</th><th scope="col">Likely reading</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">The GIF only</th><td>A hug, but not who it is for or why. In our pilot, GIF-only answers mostly named a feeling with no target.</td></tr>
+        <tr><th scope="row">The latest 5 messages</th><td>Celebrating the cricket win with the group. Plausible, but it misses who Meera is replying to.</td></tr>
+        <tr><th scope="row">Pip's context</th><td>Meera is probably sending comfort to Rohan about his grandmother.</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="light" id="design" aria-labelledby="design-h">
+  <div class="container narrow">
+    <h2 id="design-h">Design Goals</h2>
+    <p>We asked the blind and low-vision community r/BlindAndFine on Reddit about GIFs; seven people replied publicly. Some feel left out, one called descriptions &ldquo;rudimentary&rdquo;, one said a GIF's joke often comes from internet culture rather than the picture, one never knows who sent a described image, and two said GIFs don't matter to them. With two earlier pilot sessions, this led to four goals:</p>
+    <ol>
+      <li><b>Say what the sender meant</b>, not only what is visible.</li>
+      <li><b>Say who sent it and which message it answers</b>, and admit uncertainty (&ldquo;probably&rdquo;).</li>
+      <li><b>Answer on request, briefly</b>: one line by default, details on demand.</li>
+      <li><b>Never steal focus</b>: announce politely and keep the user in control.</li>
+    </ol>
+  </div>
+</section>
+
+<section id="what" aria-labelledby="what-h">
+  <div class="container narrow">
+    <h2 id="what-h">What Pip Does</h2>
+    <figure>
+      <img src="../media/pip-whatsapp.png" alt="WhatsApp Web group chat with a GIF from Meera of a man cheering with his arms raised. Pip's panel beside it says Meera is enthusiastically agreeing with Aisha's suggestion for a Saturday movie night, shows Replying to: Aisha, Should we do a movie night on Saturday? with a Change button, notes that Pip isn't sure Meera sent it, and lists what's visible, the on-screen text YES! and the cultural reference." loading="lazy">
+      <figcaption>Pip in WhatsApp Web: a one-line meaning, the message it thinks the GIF answers (with Change), and Details.</figcaption>
+    </figure>
+    <ul>
+      <li><b>Explain</b> button next to every GIF and sticker, and <kbd>Alt+J</kbd> from anywhere; <kbd>Esc</kbd> closes and restores focus.</li>
+      <li><b>One line first</b>: &ldquo;what it shows: what the sender most likely means&rdquo;. <b>Details</b> adds what is visible, on-screen text and any cultural reference.</li>
+      <li><b>Replying to: &hellip; Change</b> lets the user pick another message and hear a revised explanation.</li>
+      <li>Translates Hindi and Hinglish on-screen text, names slurs plainly, and can suggest up to three reply GIFs from GIPHY, each with its meaning and a tone warning (nothing is sent without permission).</li>
+    </ul>
+  </div>
+</section>
+
+<section class="light" id="try" aria-labelledby="try-h">
+  <div class="container narrow">
+    <h2 id="try-h">Try It in VibeRoom</h2>
+    <p>VibeRoom is a small chat app we built so anyone can try Pip without installing anything. It has example channels full of GIFs, a GIF assistant bar (auto-explain new GIFs, read aloud, replay, pause and speed), and keyboard shortcuts: <kbd>Alt+E</kbd> explains the latest GIF, <kbd>Alt+J</kbd> opens Pip and <kbd>Alt+K</kbd> lists every shortcut.</p>
+    <figure>
+      <img src="../media/viberoom.png" alt="VibeRoom, channel try-pip. A GIF assistant bar at the top has switches for Auto-explain new GIFs and Read aloud, Replay, Pause and Stop buttons, and a speed slider. Below, an example conversation about a client meeting moving from Thursday to Friday ends with a confused-face GIF from Sam." loading="lazy">
+      <figcaption>VibeRoom's example channel, with the GIF assistant bar at the top.</figcaption>
+    </figure>
+    <figure style="max-width:520px;margin-left:auto;margin-right:auto">
+      <img src="../media/viberoom-waking.png" alt="Pip's start page: a sleepy Pip character above the heading Waking up Pip's test chat, and the text VibeRoom sleeps when nobody is using it. Waking it up can take up to a minute. It opens by itself when it's ready." loading="lazy">
+      <figcaption>VibeRoom sleeps when idle. Pip's start page says what's happening and opens the chat as soon as it's awake.</figcaption>
+    </figure>
+    <p style="text-align:center;margin-top:18px"><a class="btn" href="https://pip-start.onrender.com/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v12H7l-3 3z"/></svg>Try VibeRoom</a></p>
+  </div>
+</section>
+
+<section id="how" aria-labelledby="how-h">
+  <div class="container narrow">
+    <h2 id="how-h">How It Works</h2>
+    <figure>
+      <img src="../media/pip-architecture.png" alt="Architecture: in the browser Pip reads the chat, chooses context, gets the GIF and shows the panel; the server fetches frames and calls a vision-language model." loading="lazy">
+      <figcaption>Pip's architecture, shared across WhatsApp Web, Discord and Reddit.</figcaption>
+    </figure>
+    <details>
+      <summary>How Pip chooses the conversation context</summary>
+      <div>The latest five messages; the message the GIF replies to when the platform shows a reply link; and up to four earlier messages by or mentioning the sender, from the 40 messages before those five. On Reddit: the post and up to 12 parent comments.</div>
+    </details>
+    <details>
+      <summary>How the explanation is generated</summary>
+      <div>Up to five evenly spaced frames go to a vision-language model (Qwen on Groq, falling back to Gemini after a rate limit or 10 s). The prompt asks for about 30 words, hedged when unsure. Any OpenAI-compatible API or a local Ollama model can be swapped in.</div>
+    </details>
+    <details>
+      <summary>Privacy</summary>
+      <div>Only the chosen messages and the GIF or its frames leave the browser, and the deployed server stores no messages. Sending other people's messages to a hosted model is still a real concern, which is why on-device models are a next step.</div>
+    </details>
+  </div>
+</section>
+
+<section class="light" id="results" aria-labelledby="results-h">
+  <div class="container narrow">
+    <h2 id="results-h">Pilot Results</h2>
+    <p>156 responses: 26 cases &times; 3 context conditions &times; 2 models. Two findings stand out. First, <b>adding chat context</b> made the biggest difference: with the GIF alone, almost no answer got the meaning fully right. Second, <b>Pip's context found the message the GIF answers</b> in all 22 older-message answers, against 14 of 22 with the latest five; in 9 of the 11 cases this came from the platform's reply link. Its effect on full meaning was mixed: Qwen went from 11 to 13 of 19, and Gemini from 14 to 13.</p>
+    <table>
+      <caption>Meaning, on 19 held-out cases (right / partly right / wrong)</caption>
+      <thead><tr><th scope="col">Context</th><th scope="col" class="num">Qwen 3.8 27B (Groq)</th><th scope="col" class="num">Gemini 3.5 Flash-Lite</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">GIF only</th><td class="num">0 / 14 / 5</td><td class="num">1 / 17 / 1</td></tr>
+        <tr><th scope="row">Latest 5 messages</th><td class="num">11 / 1 / 7</td><td class="num">14 / 2 / 3</td></tr>
+        <tr><th scope="row">Pip's context</th><td class="num">13 / 2 / 4</td><td class="num">13 / 4 / 2</td></tr>
+      </tbody>
+    </table>
+    <table>
+      <caption>Found the message the GIF answers (11 older-message cases)</caption>
+      <thead><tr><th scope="col">Context</th><th scope="col" class="num">Qwen</th><th scope="col" class="num">Gemini</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Latest 5 messages</th><td class="num">6 / 11</td><td class="num">8 / 11</td></tr>
+        <tr><th scope="row">Pip's context</th><td class="num">11 / 11</td><td class="num">11 / 11</td></tr>
+        <tr><th scope="row">Median model time per request</th><td class="num">about 1 s</td><td class="num">2.7&ndash;3.6 s</td></tr>
+      </tbody>
+    </table>
+    <p>I scored all responses blind to model and condition. A second rater independently scored 39 random responses; initial agreement on meaning was moderate (26 of 39, Cohen's &kappa; = 0.49). In all 13 disagreements my score was the lower one. After reviewing the second rater's scores against the unchanged rubric, I corrected 12 of my ratings, so the scores above are after correction and should be read with care. The pilot sent two frames per GIF; the deployed Pip sends up to five. Model time was about 1 s, but end-to-end time varies by platform: under 2 s on Discord, and 24 s in one WhatsApp Web case in the demo video.</p>
+    <div class="box">
+      <b>What still goes wrong</b>
+      Finding the right message does not guarantee the right meaning. For a GIF agreeing to share class notes, both models found the right message but read it as refusal or hesitation. Neither model acknowledged the deliberately ambiguous case. For a sticker with a casteist slur, all six answers flagged the slur, but only Qwen translated it.
+    </div>
+  </div>
+</section>
+
+<section id="user-study" aria-labelledby="study-h">
+  <div class="container narrow">
+    <h2 id="study-h">First Session with a Blind User</h2>
+    <p class="status">In progress &middot; December 2026</p>
+    <p>The pilot tested the models, not the people using Pip. On 18 December 2026 I watched a blind screen-reader user try Pip in VibeRoom, our test chat, for the first time.</p>
+
+    <table>
+      <caption>Participant (P1)</caption>
+      <tbody>
+        <tr><th scope="row">Vision</th><td>Blind since age 16</td></tr>
+        <tr><th scope="row">Age</th><td>Mid-20s</td></tr>
+        <tr><th scope="row">Background</th><td>Accessibility consultant</td></tr>
+        <tr><th scope="row">Screen readers</th><td>Uses several; expert user</td></tr>
+        <tr><th scope="row">Chat use</th><td>Chats a lot, every day</td></tr>
+        <tr><th scope="row">Session</th><td>About 45 minutes</td></tr>
+      </tbody>
+    </table>
+
+    <h3>What I observed</h3>
+    <ul>
+      <li><b>He got stuck before reaching Pip.</b> VibeRoom's first screen asks for a name before you can join, and it had no keyboard shortcuts. This was the first barrier, and it wasn't part of Pip at all.</li>
+      <li><b>Getting an explanation took effort.</b> He had some trouble with pressing Enter to get an explanation.</li>
+      <li><b>Our shortcuts clashed with his other software.</b> Some of VibeRoom's shortcuts were already used by other apps running on his computer, so pressing them triggered those apps instead of Pip.</li>
+      <li><b>His habits didn't match our design.</b> He relies on a set of shortcuts he uses every day, which he says are common among blind users. Pip's keys didn't follow them, so he had to learn new ones before Pip could help him.</li>
+      <!-- Add a short quote from him here, with his permission. -->
+    </ul>
+
+    <h3>What I learned</h3>
+    <p>We had tested every shortcut with NVDA ourselves, so we knew they worked. We hadn't asked whether they felt familiar, or whether they clashed with the other tools a screen-reader user runs every day. We also tested Pip itself, but not the path to reach it: the first screen turned out to be the hardest part. One 45-minute session with an expert user showed what our own testing couldn't.</p>
+
+    <h3>What I'm changing</h3>
+    <ul>
+      <li><b>The first screen:</b> make joining VibeRoom quick and fully keyboard- and screen-reader-friendly.</li>
+      <li><b>Shortcuts:</b> remap Pip around the shortcuts he uses day to day, avoid keys that clash with screen readers and other common tools, and let users choose their own keys.</li>
+      <li><b>Getting an explanation:</b> make it work in one simple step from wherever the user is.</li>
+    </ul>
+    <table>
+      <caption>Pip's current shortcuts in VibeRoom, being reviewed against his list</caption>
+      <thead><tr><th scope="col">Action</th><th scope="col">Current shortcut</th></tr></thead>
+      <!-- When the new mapping is ready, add a third column: <th scope="col">New shortcut</th> -->
+      <tbody>
+        <tr><td>Explain the latest GIF</td><td><kbd>Alt+E</kbd></td></tr>
+        <tr><td>Open Pip's panel</td><td><kbd>Alt+J</kbd></td></tr>
+        <tr><td>List all shortcuts</td><td><kbd>Alt+K</kbd></td></tr>
+        <tr><td>Pause or resume speech</td><td><kbd>Alt+P</kbd></td></tr>
+        <tr><td>Open the GIF picker</td><td><kbd>Alt+G</kbd></td></tr>
+        <tr><td>Jump to the message box</td><td><kbd>Alt+M</kbd></td></tr>
+        <tr><td>Jump to the message list</td><td><kbd>Alt+L</kbd></td></tr>
+      </tbody>
+    </table>
+    <p>Next, I'll test the changes with him again.</p>
+  </div>
+</section>
+
+<section class="light" id="feedback" aria-labelledby="feedback-h">
+  <div class="container narrow">
+    <h2 id="feedback-h">Reviewer Feedback and What I'm Changing</h2>
+    <p>We submitted Pip as a demo paper to IUI 2027. It wasn't accepted, but the reviews were thoughtful and gave me a clear plan for the next version. Reviewers found the problem real and meaningful, the screen-reader interaction careful, and the idea of showing which message Pip thinks a GIF answers (with a way to change it) a good one. One reviewer would have argued for acceptance and found the demo video engaging.</p>
+    <p>Their main questions were about what the evaluation shows. Here is how I'm responding:</p>
+    <table>
+      <caption>What reviewers asked for, and my plan</caption>
+      <thead><tr><th scope="col">Reviewers asked</th><th scope="col">What I'm doing</th><th scope="col">Status</th></tr></thead>
+      <tbody>
+        <tr><td>Involve blind and low-vision users in the design, not only the evaluation</td><td>Started with a first session with a blind user (above), which changed how I design shortcuts. More sessions to follow.</td><td>In progress</td></tr>
+        <tr><td>Show what Pip adds beyond AI description tools screen-reader users already have</td><td>Compare Pip with at least one existing tool, such as NVDA's AI Content Describer, on the same cases.</td><td>Planned</td></tr>
+        <tr><td>Show what Pip's context selection adds over the latest messages</td><td>Report this plainly (see Pilot Results) and test the selection on more cases where there's no reply link.</td><td>Planned</td></tr>
+        <tr><td>Make scoring more robust</td><td>Report scores before and after rating corrections, and have outside raters score more cases.</td><td>Planned</td></tr>
+        <tr><td>Report end-to-end response time</td><td>Measure total time on each platform, not only model time.</td><td>Planned</td></tr>
+        <tr><td>Position Pip against related research</td><td>Add context-aware image descriptions (Mohanbabu and Pavel, ASSETS 2024) and Ga11y (Zhang, Zhong and Wobbrock, CHI 2022).</td><td>Planned</td></tr>
+        <tr><td>Let people try their own GIFs at a demo</td><td>Let visitors send their own GIFs and memes in VibeRoom.</td><td>Planned</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section id="next" aria-labelledby="next-h">
+  <div class="container narrow">
+    <h2 id="next-h">Limitations and Next Steps</h2>
+    <ul>
+      <li>The pilot is small, on cases we wrote and scored ourselves. Pip has had <b>one informal session with a blind user</b> so far, not a formal study, and we have tested it ourselves only with NVDA.</li>
+      <li><b>Not yet compared with existing tools.</b> Screen-reader users can already ask AI to describe a picture or a whole screen, for example with JAWS Picture Smart, the NVDA add-on AI Content Describer, or TalkBack's Describe image. A screenshot of a chat includes the surrounding messages, so these tools may already answer some questions Pip answers. Pip sends several frames rather than one still image, which may matter for GIFs, but I haven't tested that yet.</li>
+      <li>Pip's context selection beyond the reply link has been tested on only two cases.</li>
+      <li>Platform changes can break Pip, and two frames can miss the motion that makes a joke.</li>
+      <li><b>Next:</b> remap the shortcuts around what screen-reader users already use; compare Pip with at least one existing AI description tool on the same cases; a study with screen-reader users, including how often they press Change; more cases scored by outside raters; and on-device models.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- BibTeX: turn on if you post the paper as a preprint (or replace with the published entry once accepted).
+<section aria-labelledby="bib-h">
+  <div class="container narrow">
+    <h2 id="bib-h">BibTeX</h2>
+    <pre style="background:#f5f5f5;padding:16px;border-radius:6px;overflow-x:auto;font-size:.9rem"><code>@misc{yadav2026pip,
+  title  = {Pip: Context-Aware GIF Explanations for Blind and Low-Vision Chat Users},
+  author = {Yadav, Vaishnavi and Rajput, Gaurav},
+  year   = {2026},
+  note   = {Preprint}
+}</code></pre>
+  </div>
+</section>
+-->
+
+<section class="light" aria-labelledby="ack-h">
+  <div class="container narrow">
+    <h2 id="ack-h">Acknowledgments</h2>
+    <p>We thank the members of the r/BlindAndFine community on Reddit, whose comments shaped Pip's design goals, and the screen-reader user who tested VibeRoom with us and is helping us redesign its shortcuts.</p>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="container">
+    <b style="color:#363636">More research</b>
+    <ul>
+      <li><a href="adaptive-wearables-review.html">Review: user-aware adaptive wearables</a></li>
+      <li><a href="scroll-timing.html">Breaking the scroll at the right moment</a></li>
+      <li><a href="smartwatch-data.html">Making sense of smartwatch data</a></li>
+      <li><a href="conveval.html">ConvEval: evaluating advisory chatbots</a></li>
+      <li><a href="core-stack.html">CoRE Stack: water-harvesting site suitability</a></li>
+    </ul>
+    <p>&copy; 2026 Vaishnavi Yadav &middot; <a href="../index.html">Home</a> &middot; <a href="mailto:ivanhsiav18@gmail.com">ivanhsiav18@gmail.com</a></p>
+  </div>
+</footer>
+</body>
+</html>
