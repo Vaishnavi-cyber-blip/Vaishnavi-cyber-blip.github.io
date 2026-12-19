@@ -5,111 +5,304 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Breaking the Scroll at the Right Moment — Vaishnavi Yadav</title>
 <meta name="description" content="When should an app interrupt short-video scrolling, and what should it say? A field study comparing behaviour-based and timer-based check-ins in YouTube Shorts and Instagram Reels, built with transparent rules instead of machine learning.">
+<meta property="og:title" content="Breaking the Scroll at the Right Moment">
+<meta property="og:description" content="When should an app interrupt short-video scrolling, and what should it say?">
+<meta property="og:image" content="../media/scrollbreak/check-in.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Lato:ital,wght@0,400;0,700;0,900;1,400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="project.css">
+<link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;700&family=Noto+Sans:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
 <style>
-  /* Only for this page: the three app screenshots and the sign table. Everything else uses project.css. */
-  .shots { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin: 18px 0 6px; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    color: #4a4a4a;
+    background: #fff;
+    font: 17px/1.6 "Noto Sans", system-ui, sans-serif;
+  }
+  a { color: #3273dc; text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  a:focus-visible, summary:focus-visible { outline: 3px solid #3273dc; outline-offset: 2px; }
+  .skip { position: absolute; left: -9999px; }
+  .skip:focus { left: 12px; top: 12px; background: #fff; padding: 8px 12px; z-index: 1; }
+
+  .topbar { padding: 14px 20px; font-size: 15px; }
+  .container { max-width: 960px; margin: 0 auto; padding: 0 24px; }
+  .narrow { max-width: 800px; margin: 0 auto; }
+
+  /* Title block */
+  .hero { text-align: center; padding: 32px 0 8px; }
+  .hero h1 {
+    font-family: "Google Sans", "Noto Sans", sans-serif;
+    font-size: 2.6rem; line-height: 1.2; font-weight: 700;
+    color: #363636; margin: 0 auto 20px; max-width: 900px;
+  }
+  .authors { font-size: 1.25rem; margin: 0; }
+  .authors span { display: inline-block; margin: 0 10px; }
+  .affil { font-size: 1.1rem; margin: 6px 0 0; }
+  .venue { font-size: 1.1rem; margin: 10px 0 0; color: #363636; }
+  .links { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin: 22px 0 0; padding: 0; list-style: none; }
+  .btn {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: #363636; color: #fff; border-radius: 999px;
+    padding: 8px 20px; font-size: 1rem;
+  }
+  .btn:hover { background: #222; text-decoration: none; }
+  .btn svg { width: 16px; height: 16px; fill: currentColor; }
+  .paper-note { font-size: 0.95rem; color: #7a7a7a; margin: 14px auto 0; max-width: 620px; }
+
+  /* Teaser */
+  .teaser { padding: 28px 0 8px; text-align: center; }
+  .teaser img, .teaser video { width: 100%; height: auto; border-radius: 6px; }
+  .teaser .subtitle { font-size: 1.15rem; margin: 14px auto 0; max-width: 800px; color: #363636; }
+
+  /* Sections */
+  section { padding: 40px 0; }
+  section.light { background: #f5f5f5; }
+  h2 {
+    font-family: "Google Sans", "Noto Sans", sans-serif;
+    font-size: 2rem; font-weight: 500; color: #363636;
+    text-align: center; margin: 0 0 20px;
+  }
+  h3 { font-family: "Google Sans", "Noto Sans", sans-serif; font-size: 1.25rem; font-weight: 500; color: #363636; margin: 28px 0 8px; }
+  p { margin: 0 0 14px; }
+  ul, ol { padding-left: 24px; margin: 0 0 14px; }
+  li { margin: 5px 0; }
+  figure { margin: 20px 0; text-align: center; }
+  figure img { width: 100%; height: auto; border-radius: 6px; }
+  figcaption { font-size: 0.95rem; color: #7a7a7a; margin-top: 8px; }
+  .note { font-size: 0.95rem; color: #7a7a7a; }
+  .status { text-align: center; color: #7a7a7a; margin: -12px 0 20px; }
+
+  .chat { background: #f5f5f5; border-radius: 8px; padding: 14px 18px; margin: 14px 0; font-size: 0.95rem; }
+  .chat p { margin: 2px 0; }
+  .chat .gif { font-style: italic; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 0.95rem; margin: 14px 0 22px; }
+  caption { text-align: left; font-weight: 700; color: #363636; padding-bottom: 6px; }
+  th, td { text-align: left; padding: 8px 10px 8px 0; border-bottom: 1px solid #dbdbdb; vertical-align: top; }
+  thead th { color: #7a7a7a; font-weight: 700; }
+  tbody th { color: #363636; }
+  .num { text-align: right; padding-right: 0; padding-left: 10px; }
+
+  details { border-bottom: 1px solid #dbdbdb; padding: 10px 0; }
+  summary { cursor: pointer; font-weight: 700; color: #363636; }
+  details > div { padding-top: 6px; }
+
+  .box { background: #fff; border-left: 4px solid #3273dc; padding: 12px 18px; margin: 18px 0; border-radius: 0 6px 6px 0; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+  .box b { display: block; color: #363636; margin-bottom: 2px; }
+  kbd { font: 0.85rem ui-monospace, monospace; background: #f5f5f5; border: 1px solid #dbdbdb; border-radius: 4px; padding: 1px 6px; color: #363636; }
+
+  .tw { overflow-x: auto; }
+  .pill { display: inline-block; font-size: 0.8rem; padding: 1px 8px; border-radius: 999px; }
+  .pill.ok { background: #e6f4ea; color: #1e6b34; }
+  .pill.no { background: #f1f1f1; color: #5c5c5c; }
+  .stage { margin-top: 22px; }
+  .stage p.q { font-style: italic; margin: 0 0 6px; }
+  .shots { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; text-align: left; }
   .shots figure { margin: 0; }
-  .shots img { width: 100%; height: auto; border-radius: 10px; display: block; }
-  .shots figcaption { font-size: .85rem; opacity: .75; margin-top: 6px; line-height: 1.35; }
-  .signs { width: 100%; border-collapse: collapse; margin: 14px 0 6px; font-size: .95rem; }
-  .signs th, .signs td { text-align: left; vertical-align: top; padding: 8px 10px; border-bottom: 1px solid rgba(127,127,127,.25); }
-  .signs th { font-weight: 700; }
+  .shots img { width: 100%; height: auto; border-radius: 10px; display: block; border: 1px solid #e5e5e5; }
+  .shots figcaption { font-size: .9rem; margin-top: 6px; line-height: 1.4; }
+  .steps { list-style: none; padding: 0; }
+  .steps li { padding: 10px 0; border-bottom: 1px solid #dbdbdb; margin: 0; }
+  .steps b { color: #363636; }
+  .pill.now { background: #e8f0fe; color: #1a4fa3; }
   @media (max-width: 640px) { .shots { grid-template-columns: 1fr; } }
+  footer { padding: 36px 0 48px; font-size: 0.95rem; text-align: center; color: #7a7a7a; }
+  footer ul { list-style: none; padding: 0; margin: 10px 0 20px; }
+
+  @media (max-width: 640px) {
+    .hero h1 { font-size: 1.9rem; }
+    h2 { font-size: 1.6rem; }
+    .authors { font-size: 1.1rem; }
+  }
 </style>
 </head>
 <body>
-<div class="progress" aria-hidden="true"></div>
-<header class="phead">
-  <a class="back" href="../index.html#research">&#8592; Vaishnavi Yadav &middot; all research</a>
-  <div class="kicker">Attention &middot; Interventions &middot; Augmented Human Lab, NUS</div>
-  <h1>Breaking the Scroll at the Right Moment</h1>
-  <p class="lede">Short-video feeds are built to keep you swiping. We ask <em>when</em> an app should interrupt a YouTube Shorts or Instagram Reels session, and <em>what</em> it should say, using simple, transparent rules instead of machine learning.</p>
-  <span class="status wip">In preparation &middot; CHI 2027 poster</span>
-  <dl class="glance"><div><dt>My role</dt><dd>Lead author; design, build and study</dd></div><div><dt>With</dt><dd>Augmented Human Lab, NUS</dd></div><div><dt>Method</dt><dd>Within-person field study with a browser extension and an Android app</dd></div><div><dt>Status</dt><dd>Both prototypes built and tested; ethics next; no participant data yet</dd></div></dl>
+<a class="skip" href="#main">Skip to content</a>
+<div class="topbar"><a href="../index.html#research">&larr; Vaishnavi Yadav &middot; all research</a></div>
+
+<header class="hero">
+  <div class="container">
+    <h1>Breaking the Scroll at the Right Moment</h1>
+    <p class="authors">
+      <span><a href="../index.html">Vaishnavi Yadav</a></span>
+    </p>
+    <p class="affil">Augmented Human Lab, National University of Singapore</p>
+    <p class="venue">In preparation &middot; CHI 2027 poster</p>
+    <!-- Add buttons when ready, e.g. Paper or Code:
+    <ul class="links">
+      <li><a class="btn" href="PAPER_URL" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2h9l5 5v15H6z"/></svg>Paper (PDF)</a></li>
+    </ul>
+    -->
+  </div>
 </header>
-<div class="layout">
-  <nav class="toc" aria-label="On this page"><b>On this page</b><a href="#question">Research questions</a><a href="#compare">Two ways to time it</a><a href="#built">What I built</a><a href="#signs">Reading the scroll</a><a href="#learned">What testing taught us</a><a href="#why">Why it matters</a><a href="#plan">Plan and progress</a></nav>
-  <article>
 
-<section id="question"><h2>Research questions</h2>
-<div class="cards">
-<div class="card"><span class="tag">RQ1</span><b>When?</b><p>Does a check-in timed by how someone is scrolling come at better moments than one that simply fires after 5 minutes? Each person tries both, session by session.</p></div>
-<div class="card"><span class="tag">RQ2</span><b>What?</b><p>Does reminding people of the goal they set for the day (&ldquo;You said you wanted to: finish the slides&rdquo;) work better than a neutral check-in? Assigned at random at each check-in.</p></div>
+<main id="main">
+
+<div class="teaser">
+  <div class="container">
+    <div class="shots">
+      <figure><img src="../media/scrollbreak/goal.jpg" alt="A card titled 'Before you start' asking 'What do you want to get done today?' with a text box and buttons Save goal and Not today."><figcaption>Once a day: an optional goal.</figcaption></figure>
+      <figure><img src="../media/scrollbreak/check-in.jpg" alt="A check-in card: 'You've watched 5 Shorts in about 1 minute. You said you wanted to: finish the slides. Do you want to keep watching?' with equal Stop watching and Keep watching buttons."><figcaption>The check-in, goal version. Both buttons are the same size, so the card doesn&rsquo;t push either way.</figcaption></figure>
+      <figure><img src="../media/scrollbreak/questions.jpg" alt="Three one-tap questions: Was this a good time for a check-in? Just before this, were you watching on purpose or just scrolling? Compared with when you started, do you feel better, about the same or worse?"><figcaption>Three one-tap questions afterwards, all optional.</figcaption></figure>
+    </div>
+    <p class="subtitle">Short-video feeds are built to keep you swiping. We ask <em>when</em> an app should interrupt a YouTube Shorts or Instagram Reels session, and <em>what</em> it should say, using simple, transparent rules instead of machine learning.</p>
+  </div>
 </div>
-<p>The main outcome is the person&rsquo;s own answer, right after the check-in: <em>&ldquo;Was this a good time for a check-in?&rdquo;</em> We also ask whether they were watching on purpose or just scrolling, and how they feel compared with when they started, and we log whether they stopped.</p>
+
+<section class="light" aria-labelledby="overview">
+  <div class="container narrow">
+    <h2 id="overview">Overview</h2>
+    <p>Most screen-time reminders fire after a fixed amount of time. This within-person field study tests whether a check-in timed by <em>how</em> someone is scrolling comes at better moments than one that fires after 5 minutes, and whether reminding people of the goal they set for the day works better than a neutral check-in. I built a Chrome extension for YouTube Shorts and an Android app for Instagram Reels and YouTube Shorts, both private by design, with rules that work from the first day and need no training data.</p>
+    <table>
+      <tbody>
+        <tr><th scope="row">My role</th><td>Lead author; design, build and study</td></tr>
+        <tr><th scope="row">Method</th><td>Within-person field study with a browser extension and an Android app</td></tr>
+        <tr><th scope="row">Status</th><td>Both prototypes built and tested; ethics next; no participant data yet</td></tr>
+      </tbody>
+    </table>
+  </div>
 </section>
 
-<section id="compare"><h2>Two ways to time it</h2>
-<div class="switch" data-switch><p class="hint">The two timing rules we compare:</p>
-<div class="seg" role="tablist"><button type="button" role="tab" data-k="pattern" aria-selected="true">Pattern rule</button><button type="button" role="tab" data-k="timer" aria-selected="false">Timer rule</button></div>
-<div class="panel" role="tabpanel" data-k="pattern"><p><b>Fires when the scrolling looks like drifting.</b> For example, twenty videos in a row with nothing that holds attention, a flat swipe-watch-swipe rhythm, or a session longer than the person&rsquo;s usual. It stays quiet when the person seems to be choosing, such as when they scroll back to a video or like one.</p></div>
-<div class="panel" role="tabpanel" data-k="timer"><p><b>Fires after 5 minutes of watching</b>, whatever the person is doing. This is the simple comparison: it is how most screen-time reminders work.</p></div>
-</div>
-<p>Both rules show the same card in the same way: <b>between two videos</b>, at the next swipe, never in the middle of one. So the only difference between them is the moment.</p>
-<p class="small">These are the conditions we compare, not results.</p>
+<section id="question" aria-labelledby="question-h">
+  <div class="container narrow">
+    <h2 id="question-h">Research Questions</h2>
+    <ol>
+      <li><b>When?</b> Does a check-in timed by how someone is scrolling come at better moments than one that simply fires after 5 minutes? Each person tries both, session by session.</li>
+      <li><b>What?</b> Does reminding people of the goal they set for the day (&ldquo;You said you wanted to: finish the slides&rdquo;) work better than a neutral check-in? Assigned at random at each check-in.</li>
+    </ol>
+    <p>The main outcome is the person&rsquo;s own answer, right after the check-in: <em>&ldquo;Was this a good time for a check-in?&rdquo;</em> We also ask whether they were watching on purpose or just scrolling, and how they feel compared with when they started, and we log whether they stopped.</p>
+  </div>
 </section>
 
-<section id="built"><h2>What I built</h2>
-<div class="cards three">
-<div class="card"><span class="tag">Browser</span><b>Chrome extension</b><p>For YouTube Shorts on a computer. The daily goal question, the check-in card, three one-tap questions, a settings panel, a privacy check and CSV export. 39 automated test cases, all passing.</p></div>
-<div class="card"><span class="tag">Phone</span><b>Android app</b><p>For Instagram Reels and YouTube Shorts, with the same rules and the same data format. Its rules engine passes 35 automated tests with the real study numbers; now installed on a phone for the first on-device checks.</p></div>
-<div class="card"><span class="tag">Analysis</span><b>Analysis pipeline</b><p>Reads browser and phone logs together and compares the two rules three ways: a regression clustered by participant, a Bayesian mixed model and a simple per-person test, with guards against reading too much into small samples.</p></div>
-</div>
-<div class="shots">
-<figure><img src="../media/scrollbreak/goal.jpg" alt="A card titled 'Before you start' asking 'What do you want to get done today?' with a text box and buttons Save goal and Not today." loading="lazy"><figcaption>Once a day: an optional goal.</figcaption></figure>
-<figure><img src="../media/scrollbreak/check-in.jpg" alt="A check-in card: 'You've watched 5 Shorts in about 1 minute. You said you wanted to: finish the slides. Do you want to keep watching?' with equal Stop watching and Keep watching buttons." loading="lazy"><figcaption>The check-in, goal version. Both buttons are the same size, so the card doesn&rsquo;t push either way.</figcaption></figure>
-<figure><img src="../media/scrollbreak/questions.jpg" alt="Three one-tap questions: Was this a good time for a check-in? Just before this, were you watching on purpose or just scrolling? Compared with when you started, do you feel better, about the same or worse?" loading="lazy"><figcaption>Three one-tap questions afterwards, all optional.</figcaption></figure>
-</div>
-<p><b>Private by design.</b> Everything stays on the person&rsquo;s own device until they export a file themselves. Neither version has internet access. Videos are stored only as codes that change every session, and nothing on screen is read: no titles, captions, comments or searches. The daily goal text is never logged.</p>
+<section class="light" id="related" aria-labelledby="related-h">
+  <div class="container narrow">
+    <h2 id="related-h">Related Work</h2>
+    <h3>Timing interventions</h3>
+    <ul>
+      <li><b>Time2Stop</b> (Orzikulova et al., CHI &rsquo;24) times interventions with a machine-learned model trained on phone sensors and two weeks of labelling. It is our main contrast: our rules need no sensors, no labelling and no model, and work from the first day.</li>
+      <li><b>WatchGuardian</b> (Lei et al., ACM Transactions on Computing for Healthcare, 2026) found that a personalised machine-learning model on a smartwatch beat a rule-based version by 29%. It is not about scrolling, but it shows what rules may give up.</li>
+      <li>A <b>scoping review</b> by Kim et al. (Journal of Medical Internet Research, 2026) found that of 32 studies on phone overuse up to 2025, none targeted short-form video; 28 used rules and 4 used machine learning.</li>
+    </ul>
+    <h3>Short-video scrolling</h3>
+    <ul>
+      <li><b>Scrolling in the Deep</b> (Meinhardt et al., CHI &rsquo;25) showed an overlay after 15 minutes of continuous scrolling to 72 people over 7 days and studied the effect of context. The timing was fixed, not varied.</li>
+      <li><b>Can&rsquo;t Stop</b> (Meinhardt et al., 2026, arXiv) compared a pop-up with gradual visual and haptic frictions, within-subject, with 104 people over 7 days. It compares types of intervention, not timing.</li>
+      <li><b>SHIFT</b> (UIST Adjunct &rsquo;25) is related work on short-video use.</li>
+      <li><b>The Scrolling Paradox</b> (Balc&#305;o&#287;lu et al., 2025) helps frame the problem.</li>
+    </ul>
+    <h3>Goals and reflection</h3>
+    <ul>
+      <li><b>MindShift</b> (Wu et al., CHI &rsquo;24) intervenes when an app opens, after the user says why, with messages written by GPT. One of its strategies reminds users of their goals, so a goal reminder on its own is not new. What we test is whether it helps <em>during</em> a scrolling session.</li>
+      <li><b>StayFocused</b> (Li et al., CHI &rsquo;24) combined focus sessions with reflective prompts about phone-checking intentions, optionally from a chatbot. Over 5 weeks with 36 students, the prompts helped people focus longer.</li>
+    </ul>
+    <h3>Our lab</h3>
+    <ul>
+      <li>Dinithi Dissanayake&rsquo;s <b>CHI EA &rsquo;26</b> paper is our lab&rsquo;s prior work that this study builds on.</li>
+    </ul>
+    <div class="box">
+      <b>Where this study fits</b>
+      In the work we reviewed, short-video interventions used a fixed moment, and studies that adapt timing used machine learning outside short video. We compare a behaviour-based moment with a fixed timer inside short-video feeds, using rules that are transparent, private and need no training data.
+    </div>
+  </div>
 </section>
 
-<section id="signs"><h2>Reading the scroll</h2>
-<p>The app never sees what is in a video. It works only from timing and taps, turned into a few readable signs. The rules and their thresholds are our own design, tuned in pilot testing and fixed before the study. The study then tests them against what people say about their own scrolling.</p>
-<table class="signs">
-<thead><tr><th>Kind</th><th>Sign</th><th>What it suggests</th></tr></thead>
-<tbody>
-<tr><td>Drift</td><td>Search with no hit</td><td>Looking and looking, but nothing holds attention</td></tr>
-<tr><td>Drift</td><td>Autopilot</td><td>A flat, even swipe-watch-swipe rhythm with no likes</td></tr>
-<tr><td>Drift</td><td>Longer than usual</td><td>The session has passed this person&rsquo;s own usual length</td></tr>
-<tr><td>Strengthener</td><td>Late night</td><td>Drift signs need less evidence late at night</td></tr>
-<tr><td>Intention</td><td>Search, then settle; scrolling back; likes, comments, typing</td><td>The person is choosing, so the pattern rule waits</td></tr>
-</tbody>
-</table>
+<section id="compare" aria-labelledby="compare-h">
+  <div class="container narrow">
+    <h2 id="compare-h">Two Ways to Time It</h2>
+    <h3>Pattern rule</h3>
+    <p><b>Fires when the scrolling looks like drifting.</b> For example, twenty videos in a row with nothing that holds attention, a flat swipe-watch-swipe rhythm, or a session longer than the person&rsquo;s usual. It stays quiet when the person seems to be choosing, such as when they scroll back to a video or like one.</p>
+    <h3>Timer rule</h3>
+    <p><b>Fires after 5 minutes of watching</b>, whatever the person is doing. This is the simple comparison: it is how most screen-time reminders work.</p>
+    <p>Both rules show the same card in the same way: <b>between two videos</b>, at the next swipe, never in the middle of one. So the only difference between them is the moment.</p>
+    <p class="note">These are the conditions we compare, not results.</p>
+  </div>
 </section>
 
-<section id="learned"><h2>What testing taught us</h2>
-<p>Three self-test sessions on live YouTube by the author each changed the design. These are pilot observations, not study results.</p>
-<ul>
-<li><b>Fast swiping is often searching.</b> The first rule counted quick skips, but quick skipping was often a search for a particular song or mood. We replaced it with patterns that need time as well as speed.</li>
-<li><b>Finding something can also be drifting.</b> In a later session, the signs that mean &ldquo;on purpose&rdquo; kept the app silent for most of a long session that the tester described as just scrolling. So we limited how long those signs can hold a check-in back.</li>
-<li><b>Small details matter.</b> Testing also showed that swiping forward again over videos already seen was being counted as scrolling back. That is now fixed in both versions.</li>
-</ul>
+<section class="light" id="built" aria-labelledby="built-h">
+  <div class="container narrow">
+    <h2 id="built-h">What I Built</h2>
+    <ul>
+      <li><b>Chrome extension</b> for YouTube Shorts on a computer: the daily goal question, the check-in card, three one-tap questions, a settings panel, a privacy check and CSV export. 39 automated test cases, all passing.</li>
+      <li><b>Android app</b> for Instagram Reels and YouTube Shorts, with the same rules and the same data format. Its rules engine passes 35 automated tests with the real study numbers; now installed on a phone for the first on-device checks.</li>
+      <li><b>Analysis pipeline</b> that reads browser and phone logs together and compares the two rules three ways: a regression clustered by participant, a Bayesian mixed model and a simple per-person test, with guards against reading too much into small samples.</li>
+    </ul>
+    <div class="box">
+      <b>Private by design</b>
+      Everything stays on the person&rsquo;s own device until they export a file themselves. Neither version has internet access. Videos are stored only as codes that change every session, and nothing on screen is read: no titles, captions, comments or searches. The daily goal text is never logged.
+    </div>
+  </div>
 </section>
 
-<section id="why"><h2>Why it matters</h2>
-<p>A well-timed nudge can help a person regain control, while a badly timed one is ignored or annoying. Most interruption tools fire after a fixed amount of time or when an app opens. We test whether simple, explainable rules that watch <em>how</em> someone is scrolling can choose better moments. These rules work from the first day, with no training data and nothing leaving the device. The study applies the lab&rsquo;s interest in intervention timing to everyday attention, and it connects to our <a href="adaptive-wearables-review.html">review of adaptive wearables</a>, where timing is one of the main ways interventions differ.</p>
+<section id="signs" aria-labelledby="signs-h">
+  <div class="container narrow">
+    <h2 id="signs-h">Reading the Scroll</h2>
+    <p>The app never sees what is in a video. It works only from timing and taps, turned into a few readable signs. The rules and their thresholds are our own design, tuned in pilot testing and fixed before the study. The study then tests them against what people say about their own scrolling.</p>
+    <table>
+      <caption>The signs the pattern rule uses</caption>
+      <thead><tr><th scope="col">Kind</th><th scope="col">Sign</th><th scope="col">What it suggests</th></tr></thead>
+      <tbody>
+        <tr><td>Drift</td><td>Search with no hit</td><td>Looking and looking, but nothing holds attention</td></tr>
+        <tr><td>Drift</td><td>Autopilot</td><td>A flat, even swipe-watch-swipe rhythm with no likes</td></tr>
+        <tr><td>Drift</td><td>Longer than usual</td><td>The session has passed this person&rsquo;s own usual length</td></tr>
+        <tr><td>Strengthener</td><td>Late night</td><td>Drift signs need less evidence late at night</td></tr>
+        <tr><td>Intention</td><td>Search, then settle; scrolling back; likes, comments, typing</td><td>The person is choosing, so the pattern rule waits</td></tr>
+      </tbody>
+    </table>
+  </div>
 </section>
 
-<section id="plan"><h2>Plan and progress</h2>
-<ol class="steps">
-<li class="done"><span class="dot">&#10003;</span><div><b>Study design</b><span>Research questions, timing rules, wording conditions, measures and analysis plan written.</span></div></li>
-<li class="done"><span class="dot">&#10003;</span><div><b>Browser prototype</b><span>Chrome extension built, tested and refined through three self-test sessions.</span></div></li>
-<li class="now"><span class="dot">3</span><div><b>Phone app and author pilot</b><span>Android app for Reels and Shorts built and installed; on-device checks and an author-only pilot under way.</span></div></li>
-<li><span class="dot">4</span><div><b>Ethics approval and field study</b><span>About a week per participant, each trying both timing rules.</span></div></li>
-<li><span class="dot">5</span><div><b>Analysis</b><span>Which rule chose better moments, and whether the goal reminder helped.</span></div></li>
-<li><span class="dot">6</span><div><b>CHI 2027 poster submission</b><span>January 2027.</span></div></li>
-</ol>
-<div class="callout warn"><b>Honest status</b>No participant data has been collected yet. Everything above comes from building, automated testing and the author&rsquo;s own pilot use.</div>
+<section class="light" id="learned" aria-labelledby="learned-h">
+  <div class="container narrow">
+    <h2 id="learned-h">What Testing Taught Us</h2>
+    <p>Three self-test sessions on live YouTube by the author each changed the design. These are pilot observations, not study results.</p>
+    <ul>
+      <li><b>Fast swiping is often searching.</b> The first rule counted quick skips, but quick skipping was often a search for a particular song or mood. We replaced it with patterns that need time as well as speed.</li>
+      <li><b>Finding something can also be drifting.</b> In a later session, the signs that mean &ldquo;on purpose&rdquo; kept the app silent for most of a long session that the tester described as just scrolling. So we limited how long those signs can hold a check-in back.</li>
+      <li><b>Small details matter.</b> Testing also showed that swiping forward again over videos already seen was being counted as scrolling back. That is now fixed in both versions.</li>
+    </ul>
+  </div>
 </section>
 
-  </article>
-</div>
-<div class="more"><h2>More research</h2><div class="mgrid"><a href="pip.html"><img src="../media/thumbs/pip.jpg" alt="" loading="lazy"><span>Pip: GIF explanations for screen-reader users</span></a><a href="adaptive-wearables-review.html"><img src="../media/thumbs/review.jpg" alt="" loading="lazy"><span>Review: user-aware adaptive wearables</span></a><a href="smartwatch-data.html"><img src="../media/thumbs/smartwatch.jpg" alt="" loading="lazy"><span>Making sense of smartwatch data</span></a><a href="conveval.html"><img src="../media/thumbs/conveval.jpg" alt="" loading="lazy"><span>ConvEval: evaluating advisory chatbots</span></a><a href="core-stack.html"><img src="../media/thumbs/core-stack.jpg" alt="" loading="lazy"><span>CoRE Stack: water-harvesting site suitability</span></a></div></div>
-<footer>&copy; 2026 Vaishnavi Yadav &middot; <a href="../index.html">Home</a> &middot; <a href="mailto:ivanhsiav18@gmail.com">ivanhsiav18@gmail.com</a></footer>
-<script src="project.js"></script>
+<section id="why" aria-labelledby="why-h">
+  <div class="container narrow">
+    <h2 id="why-h">Why It Matters</h2>
+    <p>A well-timed nudge can help a person regain control, while a badly timed one is ignored or annoying. Most interruption tools fire after a fixed amount of time or when an app opens. We test whether simple, explainable rules that watch <em>how</em> someone is scrolling can choose better moments. These rules work from the first day, with no training data and nothing leaving the device. The study applies the lab&rsquo;s interest in intervention timing to everyday attention, and it connects to our <a href="adaptive-wearables-review.html">review of adaptive wearables</a>, where timing is one of the main ways interventions differ.</p>
+  </div>
+</section>
+
+<section class="light" id="plan" aria-labelledby="plan-h">
+  <div class="container narrow">
+    <h2 id="plan-h">Plan and Progress</h2>
+    <ol class="steps">
+      <li><span class="pill ok">Done</span> <b>1. Study design.</b> Research questions, timing rules, wording conditions, measures and analysis plan written.</li>
+      <li><span class="pill ok">Done</span> <b>2. Browser prototype.</b> Chrome extension built, tested and refined through three self-test sessions.</li>
+      <li><span class="pill now">In progress</span> <b>3. Phone app and author pilot.</b> Android app for Reels and Shorts built and installed; on-device checks and an author-only pilot under way.</li>
+      <li><span class="pill no">Next</span> <b>4. Ethics approval and field study.</b> About 8&ndash;10 people, each trying both timing rules. A first check after 5&ndash;7 days of use, so the design can be fixed if needed, then about 3 weeks of use in everyday life.</li>
+      <li><span class="pill no">Next</span> <b>5. Analysis.</b> Early January 2027: which rule chose better moments, and whether the goal reminder helped.</li>
+      <li><span class="pill no">Next</span> <b>6. CHI 2027 poster submission.</b> January 2027.</li>
+    </ol>
+    <div class="box">
+      <b>Honest status</b>
+      No participant data has been collected yet. Everything above comes from building, automated testing and the author&rsquo;s own pilot use.
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="container">
+    <b style="color:#363636">More research</b>
+    <ul>
+      <li><a href="pip.html">Pip: GIF explanations for screen-reader users</a></li>
+      <li><a href="adaptive-wearables-review.html">Review: user-aware adaptive wearables</a></li>
+      <li><a href="smartwatch-data.html">Making sense of smartwatch data</a></li>
+      <li><a href="conveval.html">ConvEval: evaluating advisory chatbots</a></li>
+      <li><a href="core-stack.html">CoRE Stack: water-harvesting site suitability</a></li>
+    </ul>
+    <p>&copy; 2026 Vaishnavi Yadav &middot; <a href="../index.html">Home</a> &middot; <a href="mailto:ivanhsiav18@gmail.com">ivanhsiav18@gmail.com</a></p>
+  </div>
+</footer>
 </body>
 </html>
