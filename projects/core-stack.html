@@ -5,27 +5,277 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>CoRE Stack: Decision Support for Water-Harvesting Site Suitability — Vaishnavi Yadav</title>
 <meta name="description" content="A badly placed water-harvesting structure can fail and hurt the smallholder farmers it was meant to help. I built interpretable siting rules and a validation tool, then ground-truthed 30 planned sites to see where the system failed people in practice.">
+<meta property="og:title" content="CoRE Stack: Decision Support for Water-Harvesting Site Suitability">
+<meta property="og:description" content="Interpretable siting rules, a validation tool, and 30 ground-truthed sites.">
+<meta property="og:image" content="../media/core/pipeline.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Lato:ital,wght@0,400;0,700;0,900;1,400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="project.css">
+<link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;700&family=Noto+Sans:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    color: #4a4a4a;
+    background: #fff;
+    font: 17px/1.6 "Noto Sans", system-ui, sans-serif;
+  }
+  a { color: #3273dc; text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  a:focus-visible, summary:focus-visible { outline: 3px solid #3273dc; outline-offset: 2px; }
+  .skip { position: absolute; left: -9999px; }
+  .skip:focus { left: 12px; top: 12px; background: #fff; padding: 8px 12px; z-index: 1; }
+
+  .topbar { padding: 14px 20px; font-size: 15px; }
+  .container { max-width: 960px; margin: 0 auto; padding: 0 24px; }
+  .narrow { max-width: 800px; margin: 0 auto; }
+
+  /* Title block */
+  .hero { text-align: center; padding: 32px 0 8px; }
+  .hero h1 {
+    font-family: "Google Sans", "Noto Sans", sans-serif;
+    font-size: 2.6rem; line-height: 1.2; font-weight: 700;
+    color: #363636; margin: 0 auto 20px; max-width: 900px;
+  }
+  .authors { font-size: 1.25rem; margin: 0; }
+  .authors span { display: inline-block; margin: 0 10px; }
+  .affil { font-size: 1.1rem; margin: 6px 0 0; }
+  .venue { font-size: 1.1rem; margin: 10px 0 0; color: #363636; }
+  .links { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin: 22px 0 0; padding: 0; list-style: none; }
+  .btn {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: #363636; color: #fff; border-radius: 999px;
+    padding: 8px 20px; font-size: 1rem;
+  }
+  .btn:hover { background: #222; text-decoration: none; }
+  .btn svg { width: 16px; height: 16px; fill: currentColor; }
+  .paper-note { font-size: 0.95rem; color: #7a7a7a; margin: 14px auto 0; max-width: 620px; }
+
+  /* Teaser */
+  .teaser { padding: 28px 0 8px; text-align: center; }
+  .teaser img, .teaser video { width: 100%; height: auto; border-radius: 6px; }
+  .teaser .subtitle { font-size: 1.15rem; margin: 14px auto 0; max-width: 800px; color: #363636; }
+
+  /* Sections */
+  section { padding: 40px 0; }
+  section.light { background: #f5f5f5; }
+  h2 {
+    font-family: "Google Sans", "Noto Sans", sans-serif;
+    font-size: 2rem; font-weight: 500; color: #363636;
+    text-align: center; margin: 0 0 20px;
+  }
+  h3 { font-family: "Google Sans", "Noto Sans", sans-serif; font-size: 1.25rem; font-weight: 500; color: #363636; margin: 28px 0 8px; }
+  p { margin: 0 0 14px; }
+  ul, ol { padding-left: 24px; margin: 0 0 14px; }
+  li { margin: 5px 0; }
+  figure { margin: 20px 0; text-align: center; }
+  figure img { width: 100%; height: auto; border-radius: 6px; }
+  figcaption { font-size: 0.95rem; color: #7a7a7a; margin-top: 8px; }
+  .note { font-size: 0.95rem; color: #7a7a7a; }
+  .status { text-align: center; color: #7a7a7a; margin: -12px 0 20px; }
+
+  .chat { background: #f5f5f5; border-radius: 8px; padding: 14px 18px; margin: 14px 0; font-size: 0.95rem; }
+  .chat p { margin: 2px 0; }
+  .chat .gif { font-style: italic; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 0.95rem; margin: 14px 0 22px; }
+  caption { text-align: left; font-weight: 700; color: #363636; padding-bottom: 6px; }
+  th, td { text-align: left; padding: 8px 10px 8px 0; border-bottom: 1px solid #dbdbdb; vertical-align: top; }
+  thead th { color: #7a7a7a; font-weight: 700; }
+  tbody th { color: #363636; }
+  .num { text-align: right; padding-right: 0; padding-left: 10px; }
+
+  details { border-bottom: 1px solid #dbdbdb; padding: 10px 0; }
+  summary { cursor: pointer; font-weight: 700; color: #363636; }
+  details > div { padding-top: 6px; }
+
+  .box { background: #fff; border-left: 4px solid #3273dc; padding: 12px 18px; margin: 18px 0; border-radius: 0 6px 6px 0; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+  .box b { display: block; color: #363636; margin-bottom: 2px; }
+  kbd { font: 0.85rem ui-monospace, monospace; background: #f5f5f5; border: 1px solid #dbdbdb; border-radius: 4px; padding: 1px 6px; color: #363636; }
+
+  .tw { overflow-x: auto; }
+  .pill { display: inline-block; font-size: 0.8rem; padding: 1px 8px; border-radius: 999px; }
+  .pill.ok { background: #e6f4ea; color: #1e6b34; }
+  .pill.no { background: #f1f1f1; color: #5c5c5c; }
+  .stage { margin-top: 22px; }
+  .stage p.q { font-style: italic; margin: 0 0 6px; }
+  .pill.part { background: #fff4d6; color: #7a5600; }
+  .gallery { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .gallery figure { margin: 0; }
+  td.indent, th.indent { padding-left: 22px; }
+  @media (max-width: 640px) { .gallery { grid-template-columns: 1fr; } }
+  footer { padding: 36px 0 48px; font-size: 0.95rem; text-align: center; color: #7a7a7a; }
+  footer ul { list-style: none; padding: 0; margin: 10px 0 20px; }
+
+  @media (max-width: 640px) {
+    .hero h1 { font-size: 1.9rem; }
+    h2 { font-size: 1.6rem; }
+    .authors { font-size: 1.1rem; }
+  }
+</style>
 </head>
 <body>
-<div class="progress" aria-hidden="true"></div>
-<header class="phead">
-  <a class="back" href="../index.html#research">&#8592; Vaishnavi Yadav &middot; all research</a>
-  <div class="kicker">Decision support &middot; Geospatial &middot; ICTD Lab, IIT Delhi</div>
-  <h1>CoRE Stack: Decision Support for Water-Harvesting Site Suitability</h1>
-  <p class="lede">A badly placed water-harvesting structure can fail and hurt the smallholder farmers it was meant to help. I built interpretable siting rules and a validation tool, then ground-truthed 30 planned sites to see where the system failed people in practice.</p>
-  <span class="status">Research Associate &middot; 2025&ndash;26</span>
-  <dl class="glance"><div><dt>Advisor</dt><dd><a href="https://www.cse.iitd.ac.in/~aseth/" target="_blank" rel="noopener">Prof. Aaditeshwar Seth</a></dd></div><div><dt>Where</dt><dd>Angul (Odisha), Bhilwara (Rajasthan), Bhavnagar (Gujarat)</dd></div><div><dt>Scale</dt><dd>24 structure types; 30 sites validated</dd></div><div><dt>Built with</dt><dd>Earth Engine, QGIS, Flask, React</dd></div></dl>
+<a class="skip" href="#main">Skip to content</a>
+<div class="topbar"><a href="../index.html#research">&larr; Vaishnavi Yadav &middot; all research</a></div>
+
+<header class="hero">
+  <div class="container">
+    <h1>CoRE Stack: Decision Support for Water-Harvesting Site Suitability</h1>
+    <p class="authors"><span><a href="../index.html">Vaishnavi Yadav</a></span></p>
+    <p class="affil">ICTD Lab, IIT Delhi &middot; Advisor: <a href="https://www.cse.iitd.ac.in/~aseth/" target="_blank" rel="noopener">Prof. Aaditeshwar Seth</a></p>
+    <p class="venue">Research Associate &middot; 2025&ndash;26</p>
+    <ul class="links">
+      <li><a class="btn" href="https://github.com/Vaishnavi-cyber-blip/core-site-suitability" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6l-6 6 6 6 1.4-1.4L4.8 12l4.6-4.6zm8 0l-1.4 1.4 4.6 4.6-4.6 4.6L16 18l6-6z"/></svg>Code</a></li>
+      <li><a class="btn" href="https://drive.google.com/file/d/1GQ18PbC00A4pzkMEnFWpH-imYJ1ZmjIB/view?usp=drive_link" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2h9l5 5v15H6z"/></svg>Write-up (PDF)</a></li>
+      <li><a class="btn" href="https://www.explorer.core-stack.org/landscape-stewardship" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3 3 5.5v15.5l6-2.5 6 2.5 6-2.5V3l-6 2.5zm0 2.2 6 2.5v11.1l-6-2.5z"/></svg>Public portal</a></li>
+      <li><a class="btn" href="https://core-stack.org/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3h7v7h-2V6.4l-8.3 8.3-1.4-1.4L17.6 5H14zM5 5h6v2H7v10h10v-4h2v6H5z"/></svg>CoRE Stack</a></li>
+    </ul>
+  </div>
 </header>
-<div class="layout">
-  <nav class="toc" aria-label="On this page"><b>On this page</b><a href="#why">Why siting matters</a><a href="#rules">Five parameters, 24 structures</a><a href="#validation">Ground-truthing 30 sites</a><a href="#system">The validation tool</a><a href="#next">In progress: learning from the sites</a><a href="#links">Links</a></nav>
-  <article><section id="why"><h2>Why siting matters</h2><p>Over half of India's farmland depends on rainfall, and climate variability makes that rainfall less predictable. Water-harvesting structures such as farm ponds, check dams and contour trenches help capture runoff and recharge groundwater, but only if they are in the right place. A wrongly sited structure can capture too little water, fail under high flow, cause erosion or waterlogging, and erode trust in public programmes. Planning still relies largely on field judgment and fixed guidelines.</p><p><a href="https://core-stack.org/" target="_blank" rel="noopener">CoRE Stack</a> is a platform for community-led natural resource management used by government and NGO partners. Its plans are written up as detailed project reports (DPRs), which list proposed structures and their locations.</p></section><section id="rules"><h2>Five parameters, 24 structures</h2><p>I set threshold ranges for every structure type from literature, domain guidelines and field observation, and colour-coded each parameter as suitable, partly suitable or not suitable.</p><div class="switch" data-switch><p class="hint">Click a parameter to see why it matters, and its value at one validated site (a contour trench in Bhilwara, Rajasthan):</p><div class="seg" role="tablist"><button type="button" role="tab" data-k="slope" aria-selected="true">Slope</button><button type="button" role="tab" data-k="drain" aria-selected="false">Drainage distance</button><button type="button" role="tab" data-k="order" aria-selected="false">Stream order</button><button type="button" role="tab" data-k="catch" aria-selected="false">Catchment area</button><button type="button" role="tab" data-k="lulc" aria-selected="false">Land use</button></div><div class="panel" role="tabpanel" data-k="slope"><p><b>Controls runoff speed, erosion and structural stability.</b></p><p>Rule for a continuous contour trench: 1&ndash;10%. Observed: <b>4.38%</b> <span class="pill ok">suitable</span></p></div><div class="panel" role="tabpanel" data-k="drain"><p><b>How close the site is to flow paths:</b> water availability and the risk of overtopping.</p><p>Observed: <b>132.68 m</b> <span class="pill part">partly suitable</span> &mdash; moderate proximity still collects runoff well.</p></div><div class="panel" role="tabpanel" data-k="order"><p><b>Flow magnitude:</b> whether a site suits storage or recharge structures.</p><p>Rule: 1&ndash;3 suitable. Observed: <b>3</b> <span class="pill ok">suitable</span></p></div><div class="panel" role="tabpanel" data-k="catch"><p><b>The upstream area that drains to the site</b>, which sets the runoff volume.</p><p>Rule: 2&ndash;10 ha. Observed: <b>2.12 ha</b> <span class="pill ok">suitable</span></p></div><div class="panel" role="tabpanel" data-k="lulc"><p><b>Surface type:</b> affects infiltration, runoff and whether building is feasible.</p><p>Observed: <b>double cropping</b> <span class="pill part">partly suitable</span> &mdash; the cropland would benefit from better soil moisture.</p></div></div><p class="small">Verdict for this site: <span class="pill ok">recommended</span> &mdash; no limiting factor.</p></section><section id="validation"><h2>Ground-truthing 30 sites</h2><p>I analysed every proposed site from four plans in three districts in QGIS and compared it with the rules.</p><div class="bars"><div class="brow"><span class="bl">All sites</span><div class="track"><i class="m" style="width:100.0%"></i></div><span class="bv">30</span></div><div class="brow"><span class="bl">Placement errors</span><div class="track"><i class="m" style="width:46.7%"></i></div><span class="bv">14</span></div><div class="brow"><span class="bl">Could be evaluated</span><div class="track"><i class="m" style="width:53.3%"></i></div><span class="bv">16</span></div><div class="brow"><span class="bl">Suitable</span><div class="track"><i class="m" style="width:20.0%"></i></div><span class="bv">6</span></div><div class="brow"><span class="bl">Failed a rule</span><div class="track"><i class="m" style="width:33.3%"></i></div><span class="bv">10</span></div></div><p class="small" style="margin-top:8px">System-side data problems (5 land-use misclassifications, 6 missing CLART data) were found at 11 sites.</p><div class="switch" data-switch><p class="hint">Three kinds of failure we found:</p><div class="seg" role="tablist"><button type="button" role="tab" data-k="user" aria-selected="true">User-side errors</button><button type="button" role="tab" data-k="system" aria-selected="false">System-side errors</button><button type="button" role="tab" data-k="rule" aria-selected="false">Rule inconsistencies</button></div><div class="panel" role="tabpanel" data-k="user"><div class="cards"><div class="card" style="grid-column:1/-1"><b>Wrong placement by the plan's author</b><p>Example: a contour trench was requested on a built-up location in Bhilwara. 14 of 30 sites had user-side placement errors.</p></div></div><figure class="zoom"><img src="../media/core/user-error.jpg" alt="Satellite image of a village with a red line marking a proposed structure over built-up land." loading="lazy"><figcaption>A structure demanded on a built-up location. <span style="float:right">Click to enlarge</span></figcaption></figure></div><div class="panel" role="tabpanel" data-k="system"><div class="cards"><div class="card" style="grid-column:1/-1"><b>Wrong or missing data</b><p>Land-use misclassification at 5 sites and missing CLART data at 6 sites. Example: a water absorption trench in Angul, Odisha, fell on a no-data area.</p></div></div><figure class="zoom"><img src="../media/core/clart-gap.png" alt="QGIS raster with a site marker on an area with no CLART data." loading="lazy"><figcaption>A site falling on missing CLART data in QGIS. <span style="float:right">Click to enlarge</span></figcaption></figure></div><div class="panel" role="tabpanel" data-k="rule"><div class="cards"><div class="card" style="grid-column:1/-1"><b>Parameters outside the rules</b><p>Of the 16 sites that could be evaluated, 10 failed one or more thresholds. Reviewing them shows where thresholds may be too strict or where planners chose a structure that does not fit the site.</p></div></div></div></div><div class="callout"><b>What I learned</b>A technically sound system can still fail its users when the data are incomplete and people's needs differ from the designers' assumptions. Nearly half of the sites had placement errors before any rule was even applied.</div></section><section id="system"><h2>The validation tool</h2><figure class="zoom"><img src="../media/core/pipeline.png" alt="Pipeline: site coordinates, five parameter extractions, rules engine, accepted / partially accepted / not accepted, verdict aggregation, recommended or not." loading="lazy"><figcaption>Validation pipeline: extract parameters, apply rules, aggregate a verdict. <span style="float:right">Click to enlarge</span></figcaption></figure><p>Users enter a plan ID and location; the tool fetches the plan's sites, checks placement first (and flags errors for review), then computes the five parameters in Google Earth Engine and marks each structure as recommended or not. A &plusmn;0.5 tolerance at threshold boundaries avoids false rejections from small measurement differences.</p><div class="gallery"><figure class="zoom"><img src="../media/core/satellite.jpg" alt="Satellite map with markers for proposed structures and a popup for a check dam." loading="lazy"><figcaption>Reviewing proposed sites on a satellite map. <span style="float:right">Click to enlarge</span></figcaption></figure><figure class="zoom"><img src="../media/core/sites-ui.png" alt="Table of extracted sites with Pass and Flag buttons and a reason dropdown." loading="lazy"><figcaption>Marking each site as pass or flag, with a reason. <span style="float:right">Click to enlarge</span></figcaption></figure><figure class="zoom"><img src="../media/core/report-ui.png" alt="Validation report listing each parameter with accepted or not accepted tags." loading="lazy"><figcaption>The rule-based validation report for one site. <span style="float:right">Click to enlarge</span></figcaption></figure><figure class="zoom"><img src="../media/core/architecture.png" alt="Architecture: React frontend, Flask backend, data stores." loading="lazy"><figcaption>Architecture: React frontend, Flask backend, data stores. <span style="float:right">Click to enlarge</span></figcaption></figure></div><details><summary>How each parameter is extracted</summary><div><ul><li><b>Slope:</b> from SRTM elevation, converted to percent, averaged within 30 m.</li><li><b>Drainage distance:</b> shortest distance to the nearest mapped drainage line.</li><li><b>Catchment area:</b> minimum and maximum within 30 m from a flow-accumulation raster.</li><li><b>Stream order:</b> sampled at the site.</li><li><b>Land use:</b> sampled at the point, downstream along the flow (3 steps), or as the dominant class within 30 m, depending on how the structure works.</li></ul></div></details></section><section id="next"><h2>In progress: learning from the sites</h2><p>I am training a Random Forest (leave-one-out cross-validation on the 30 sites) to see whether validation outcomes follow learnable patterns and which parameters matter most, and a recommender that suggests the best structure for a site. The goal is not to replace the rules but to find where they are too strict and where planners systematically choose the wrong structure.</p><div class="callout warn"><b>Caveat</b>Thirty sites is a small dataset, so this is exploratory.</div></section><section id="links"><h2>Links</h2><div class="plinks"><a class="main" href="https://github.com/Vaishnavi-cyber-blip/core-site-suitability" target="_blank" rel="noopener">Code on GitHub</a><a href="https://drive.google.com/file/d/1GQ18PbC00A4pzkMEnFWpH-imYJ1ZmjIB/view?usp=drive_link" target="_blank" rel="noopener">Write-up</a><a href="https://core-stack.org/" target="_blank" rel="noopener">CoRE Stack</a></div></section></article>
+
+<main id="main">
+
+<div class="teaser">
+  <div class="container">
+    <img src="../media/core/pipeline.png" alt="Pipeline: site coordinates, five parameter extractions, rules engine, accepted / partially accepted / not accepted, verdict aggregation, recommended or not.">
+    <p class="subtitle">A badly placed water-harvesting structure can fail the smallholder farmers it was meant to help. I built <b>interpretable siting rules</b> and a <b>validation tool</b>, then ground-truthed 30 planned sites.</p>
+  </div>
 </div>
-<div class="more"><h2>More research</h2><div class="mgrid"><a href="pip.html"><img src="../media/thumbs/pip.jpg" alt="" loading="lazy"><span>Pip: GIF explanations for screen-reader users</span></a><a href="adaptive-wearables-review.html"><img src="../media/thumbs/review.jpg" alt="" loading="lazy"><span>Review: user-aware adaptive wearables</span></a><a href="scroll-timing.html"><img src="../media/thumbs/scroll.svg" alt="" loading="lazy"><span>Breaking the scroll at the right moment</span></a><a href="smartwatch-data.html"><img src="../media/thumbs/smartwatch.jpg" alt="" loading="lazy"><span>Making sense of smartwatch data</span></a><a href="conveval.html"><img src="../media/thumbs/conveval.jpg" alt="" loading="lazy"><span>ConvEval: evaluating advisory chatbots</span></a></div></div>
-<footer>&copy; 2026 Vaishnavi Yadav &middot; <a href="../index.html">Home</a> &middot; <a href="mailto:ivanhsiav18@gmail.com">ivanhsiav18@gmail.com</a></footer>
-<script src="project.js"></script>
+
+<section class="light" aria-labelledby="overview">
+  <div class="container narrow">
+    <h2 id="overview">Overview</h2>
+    <p>I set rules for where 24 types of water-harvesting structure should go, built a tool that checks planned sites against them, and ground-truthed 30 sites from real plans to see where the system failed people in practice.</p>
+    <table>
+      <tbody>
+        <tr><th scope="row">Where</th><td>Angul (Odisha), Bhilwara (Rajasthan), Bhavnagar (Gujarat)</td></tr>
+        <tr><th scope="row">Scale</th><td>24 structure types; 30 sites validated</td></tr>
+        <tr><th scope="row">Built with</th><td>Earth Engine, QGIS, Flask, React</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section id="why" aria-labelledby="why-h">
+  <div class="container narrow">
+    <h2 id="why-h">Why Siting Matters</h2>
+    <p>Over half of India's farmland depends on rainfall, and climate variability makes that rainfall less predictable. Water-harvesting structures such as farm ponds, check dams and contour trenches help capture runoff and recharge groundwater, but only if they are in the right place. A wrongly sited structure can capture too little water, fail under high flow, cause erosion or waterlogging, and erode trust in public programmes. Planning still relies largely on field judgment and fixed guidelines.</p>
+    <p><a href="https://core-stack.org/" target="_blank" rel="noopener">CoRE Stack</a> is a platform for community-led natural resource management used by government and NGO partners. Its plans are written up as detailed project reports (DPRs), which list proposed structures and their locations.</p>
+  </div>
+</section>
+
+<section class="light" id="use" aria-labelledby="use-h">
+  <div class="container narrow">
+    <h2 id="use-h">CoRE Stack in Use</h2>
+    <p>CoRE Stack's public portal, <a href="https://www.explorer.core-stack.org/landscape-stewardship" target="_blank" rel="noopener">India's Landscape Stewardship Network</a>, shows landscape stewards across more than 1,000 villages building natural resource management plans with their communities. As of December 2026:</p>
+    <table>
+      <caption>The CoRE Stack network</caption>
+      <tbody>
+        <tr><th scope="row">Plans</th><td class="num">2,130</td></tr>
+        <tr><th scope="row">Community and individual demands</th><td class="num">22,417</td></tr>
+        <tr><th scope="row">Footprint</th><td class="num">12 states &middot; 55 districts &middot; 123 tehsils</td></tr>
+        <tr><th scope="row">Detailed project reports</th><td class="num">587 completed &middot; 324 submitted &middot; 119 approved</td></tr>
+      </tbody>
+    </table>
+    <h3>Partner organisations</h3>
+    <p>PRADAN, FES, Abhivyakti Foundation, Reliance Foundation, Badlao Foundation, Support, SEWAK, Kalamandir, Utthan, Seba Jagat, WOSCA, CYSD, Gramvaani, TSRD, MSSRF, NIRMAN, Karrtbiya Foundation, Vanami Foundation, PHIA Foundation, Buzz Women, 4S, Gram Samriddhi, LIPOK, WOTR, Gaia Foundation (NTC).</p>
+    <p class="note">These figures cover the whole CoRE Stack network, not only my work. My part was checking where the structures proposed in these plans should go.</p>
+  </div>
+</section>
+
+<section id="rules" aria-labelledby="rules-h">
+  <div class="container narrow">
+    <h2 id="rules-h">Five Parameters, 24 Structures</h2>
+    <p>I set threshold ranges for every structure type from literature, domain guidelines and field observation, and colour-coded each parameter as suitable, partly suitable or not suitable. Here is one validated site, a contour trench in Bhilwara, Rajasthan:</p>
+    <table>
+      <caption>Example: a continuous contour trench in Bhilwara</caption>
+      <thead><tr><th scope="col">Parameter</th><th scope="col">Why it matters</th><th scope="col">At this site</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Slope</th><td>Controls runoff speed, erosion and structural stability. Rule: 1&ndash;10%.</td><td>4.38% <span class="pill ok">Suitable</span></td></tr>
+        <tr><th scope="row">Drainage distance</th><td>How close the site is to flow paths: water availability and the risk of overtopping.</td><td>132.68 m <span class="pill part">Partly suitable</span></td></tr>
+        <tr><th scope="row">Stream order</th><td>Flow magnitude: whether a site suits storage or recharge structures. Rule: 1&ndash;3.</td><td>3 <span class="pill ok">Suitable</span></td></tr>
+        <tr><th scope="row">Catchment area</th><td>The upstream area that drains to the site, which sets the runoff volume. Rule: 2&ndash;10 ha.</td><td>2.12 ha <span class="pill ok">Suitable</span></td></tr>
+        <tr><th scope="row">Land use</th><td>Surface type: affects infiltration, runoff and whether building is feasible.</td><td>Double cropping <span class="pill part">Partly suitable</span></td></tr>
+      </tbody>
+    </table>
+    <p>Moderate drainage distance still collects runoff well, and the cropland would benefit from better soil moisture. <b>Verdict:</b> <span class="pill ok">Recommended</span>, with no limiting factor.</p>
+  </div>
+</section>
+
+<section class="light" id="validation" aria-labelledby="validation-h">
+  <div class="container narrow">
+    <h2 id="validation-h">Ground-Truthing 30 Sites</h2>
+    <p>I analysed every proposed site from four plans in three districts in QGIS and compared it with the rules.</p>
+    <table>
+      <caption>What happened to the 30 sites</caption>
+      <tbody>
+        <tr><th scope="row">All sites</th><td class="num">30</td></tr>
+        <tr><th scope="row" class="indent">Placement errors by the plan's author</th><td class="num">14</td></tr>
+        <tr><th scope="row" class="indent">Could be evaluated</th><td class="num">16</td></tr>
+        <tr><th scope="row" class="indent">&nbsp;&nbsp;&nbsp;&nbsp;Suitable</th><td class="num">6</td></tr>
+        <tr><th scope="row" class="indent">&nbsp;&nbsp;&nbsp;&nbsp;Failed one or more rules</th><td class="num">10</td></tr>
+      </tbody>
+    </table>
+    <p class="note">System-side data problems (5 land-use misclassifications, 6 missing CLART data) were found at 11 sites.</p>
+
+    <h3>1 &middot; User-side errors: wrong placement by the plan's author</h3>
+    <p>14 of 30 sites had placement errors. For example, a contour trench was requested on a built-up location in Bhilwara.</p>
+    <figure>
+      <img src="../media/core/user-error.jpg" alt="Satellite image of a village with a red line marking a proposed structure over built-up land." loading="lazy">
+      <figcaption>A structure requested on a built-up location.</figcaption>
+    </figure>
+
+    <h3>2 &middot; System-side errors: wrong or missing data</h3>
+    <p>Land use was misclassified at 5 sites and CLART data was missing at 6. For example, a water absorption trench in Angul, Odisha, fell on a no-data area.</p>
+    <figure>
+      <img src="../media/core/clart-gap.png" alt="QGIS raster with a site marker on an area with no CLART data." loading="lazy">
+      <figcaption>A site falling on missing CLART data in QGIS.</figcaption>
+    </figure>
+
+    <h3>3 &middot; Rule inconsistencies: parameters outside the rules</h3>
+    <p>Of the 16 sites that could be evaluated, 10 failed one or more thresholds. Reviewing them shows where thresholds may be too strict or where planners chose a structure that does not fit the site.</p>
+
+    <div class="box">
+      <b>What I learned</b>
+      A technically sound system can still fail its users when the data are incomplete and people's needs differ from the designers' assumptions. Nearly half of the sites had placement errors before any rule was even applied.
+    </div>
+  </div>
+</section>
+
+<section id="system" aria-labelledby="system-h">
+  <div class="container narrow">
+    <h2 id="system-h">The Validation Tool</h2>
+    <p>Users enter a plan ID and location; the tool fetches the plan's sites, checks placement first (and flags errors for review), then computes the five parameters in Google Earth Engine and marks each structure as recommended or not. A &plusmn;0.5 tolerance at threshold boundaries avoids false rejections from small measurement differences.</p>
+    <div class="gallery">
+      <figure><img src="../media/core/satellite.jpg" alt="Satellite map with markers for proposed structures and a popup for a check dam." loading="lazy"><figcaption>Reviewing proposed sites on a satellite map.</figcaption></figure>
+      <figure><img src="../media/core/sites-ui.png" alt="Table of extracted sites with Pass and Flag buttons and a reason dropdown." loading="lazy"><figcaption>Marking each site as pass or flag, with a reason.</figcaption></figure>
+      <figure><img src="../media/core/report-ui.png" alt="Validation report listing each parameter with accepted or not accepted tags." loading="lazy"><figcaption>The rule-based validation report for one site.</figcaption></figure>
+      <figure><img src="../media/core/architecture.png" alt="Architecture: React frontend, Flask backend, data stores." loading="lazy"><figcaption>Architecture: React frontend, Flask backend, data stores.</figcaption></figure>
+    </div>
+    <h3>How each parameter is extracted</h3>
+    <ul>
+      <li><b>Slope:</b> from SRTM elevation, converted to percent, averaged within 30 m.</li>
+      <li><b>Drainage distance:</b> shortest distance to the nearest mapped drainage line.</li>
+      <li><b>Catchment area:</b> minimum and maximum within 30 m from a flow-accumulation raster.</li>
+      <li><b>Stream order:</b> sampled at the site.</li>
+      <li><b>Land use:</b> sampled at the point, downstream along the flow (3 steps), or as the dominant class within 30 m, depending on how the structure works.</li>
+    </ul>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="container">
+    <b style="color:#363636">More research</b>
+    <ul>
+      <li><a href="pip.html">Pip: GIF explanations for screen-reader users</a></li>
+      <li><a href="adaptive-wearables-review.html">Review: user-aware adaptive wearables</a></li>
+      <li><a href="scroll-timing.html">Breaking the scroll at the right moment</a></li>
+      <li><a href="smartwatch-data.html">Making sense of smartwatch data</a></li>
+      <li><a href="conveval.html">ConvEval: evaluating advisory chatbots</a></li>
+    </ul>
+    <p>&copy; 2026 Vaishnavi Yadav &middot; <a href="../index.html">Home</a> &middot; <a href="mailto:ivanhsiav18@gmail.com">ivanhsiav18@gmail.com</a></p>
+  </div>
+</footer>
 </body>
 </html>
