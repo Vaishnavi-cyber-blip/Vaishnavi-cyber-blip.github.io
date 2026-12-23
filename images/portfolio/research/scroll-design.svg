@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" width="1200" height="675" font-family="Arial,sans-serif" fill="#192743" role="img" aria-labelledby="title desc">
+<title id="title">ScrollBreak study design</title><desc id="desc">Each participant tries both timing rules across sessions. After either trigger, a check-in appears at the next swipe and asks whether the timing was good.</desc>
+<rect width="800" height="450" fill="#f2f5fe"/>
+<text x="36" y="49" font-size="23" font-weight="bold">Two ways to time a check-in</text>
+<text x="765" y="48" font-size="16" text-anchor="end" fill="#41567c" letter-spacing="1">PLANNED STUDY</text>
+<g stroke-width="2" fill="white"><rect x="34" y="78" width="348" height="166" rx="16" stroke="#b4c5ef"/><rect x="418" y="78" width="348" height="166" rx="16" stroke="#9ed9cf"/></g>
+<g fill="none" stroke="#2855bc" stroke-width="4" stroke-linecap="round"><circle cx="208" cy="125" r="24"/><path d="M208 110v16l11 6"/></g>
+<g stroke="#097466" stroke-width="7" stroke-linecap="round"><path d="M548 120v10m15-20v30m15-25v20m15-25v30m15-26v22m15-26v30m15-20v10"/></g>
+<g font-size="23" font-weight="bold" text-anchor="middle"><text x="208" y="184" fill="#234baa">Fixed timer</text><text x="592" y="184" fill="#07685c">Scrolling pattern</text></g>
+<g text-anchor="middle" font-size="20"><text x="208" y="218">After 5 minutes of watching</text><text x="592" y="218">When swipes suggest drift</text></g>
+<path d="M208 244v22q0 10 10 10h364q10 0 10-10v-22M400 276v29" fill="none" stroke="#7086b2" stroke-width="3"/>
+<rect x="76" y="304" width="648" height="111" rx="16" fill="#1d335d"/>
+<g text-anchor="middle"><text x="400" y="343" fill="#c7dcff" font-size="19">At the next swipe, between videos</text><text x="400" y="383" fill="white" font-size="25" font-weight="bold">Was this a good time for a check-in?</text></g>
+</svg>
